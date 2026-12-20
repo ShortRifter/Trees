@@ -10,33 +10,22 @@
 <header>
 <h1>Android Device Tree Index</h1>
 <p>A catalog of Android device trees and TWRP recovery trees, with device compatibility and build details.</p>
-<nav><a href="#android-trees">Android trees</a> | <a href="#twrp-trees">TWRP trees</a> | <a href="#submit">Submit a tree</a></nav>
+<nav><a href="#android-trees">Android trees</a> | <a href="#twrp-trees">TWRP trees</a> | <a href="#submit">Add a tree</a></nav>
 </header>
 <main>
 <section>
 <h2>About</h2>
 <p>Find device source trees and check their supported models, branches, build bases, kernel/vendor sources, partition layout, and known issues.</p>
-<p><strong>Catalog status:</strong> no entries have been verified or submitted yet. No device compatibility is implied by an empty listing.</p>
+<p id="catalog-status" role="status" aria-live="polite">Loading catalog…</p>
 </section>
 <section id="android-trees">
 <h2>Android device trees</h2>
-<p>ROM and Android bring-up trees. Entries should identify exact device variants and source revisions.</p>
+<p>ROM and Android bring-up trees. Entries identify exact device variants and source revisions.</p>
 <table>
 <caption>Android device tree catalog</caption>
 <thead><tr><th>Device</th><th>Codename</th><th>Supported models</th><th>Android / ROM base</th><th>Tree branch</th><th>Kernel source / branch</th><th>Vendor source / base</th><th>Partition layout</th><th>Maintainer</th><th>Source</th><th>Actions</th></tr></thead>
-<tbody><tr><td colspan="11">No Android device trees have been added yet.</td></tr></tbody>
+<tbody id="android-tree-list"><tr><td colspan="11">Loading…</td></tr></tbody>
 </table>
-<p>Each populated row should include a <strong>Copy tree URL</strong> button that copies the device tree repository address, not the kernel or vendor URL.</p>
-<p>Each populated row should include a <strong>Copy tree URL</strong> button that copies the recovery device tree repository address.</p>
-<h3>Details to document</h3>
-<ul>
-<li>Manufacturer, marketed device name, codename, and exact model numbers.</li>
-<li>Android version, ROM base, tree branch, lunch/build target, and whether the port is official or community-maintained.</li>
-<li>Kernel repository and branch, kernel version, and whether the kernel is built from source or supplied as a prebuilt.</li>
-<li>Vendor repository/branch, required stock firmware, vendor Android version, and VNDK generation when known.</li>
-<li>A-only or A/B slots, dynamic partitions, super partition, recovery-as-boot, and other relevant layout notes.</li>
-<li>Working hardware, known bugs, build instructions, and last verified build date.</li>
-</ul>
 </section>
 <section id="twrp-trees">
 <h2>TWRP device trees</h2>
@@ -44,105 +33,137 @@
 <table>
 <caption>TWRP device tree catalog</caption>
 <thead><tr><th>Device</th><th>Codename</th><th>Supported models</th><th>TWRP manifest branch</th><th>Tree branch</th><th>Kernel source / branch</th><th>Recovery partition</th><th>Slots / dynamic partitions</th><th>Decryption</th><th>ADB / MTP / OTG</th><th>Maintainer</th><th>Source</th><th>Actions</th></tr></thead>
-<tbody><tr><td colspan="13">No TWRP device trees have been added yet.</td></tr></tbody>
+<tbody id="twrp-tree-list"><tr><td colspan="13">Loading…</td></tr></tbody>
 </table>
-<h3>Details to document</h3>
-<ul>
-<li>Exact model numbers, codename, and unsupported regional/carrier variants.</li>
-<li>TWRP manifest branch, device tree branch, build target, and kernel version/source.</li>
-<li>Recovery arrangement: dedicated recovery, recovery-as-boot, boot, vendor_boot, or init_boot.</li>
-<li>A-only/A/B layout, slot behavior, dynamic partitions, and super partition support.</li>
-<li>Data decryption support and tested Android versions. Do not claim decryption works unless tested.</li>
-<li>ADB, MTP, USB OTG, touch, brightness, external storage, and backup/restore status.</li>
-<li>Known issues, build/install instructions, and last tested date.</li>
-</ul>
-<p><strong>Manifest clarification:</strong> the TWRP manifest branch is the recovery source baseline. It does not have to match the Android version currently installed on the phone. List the branch actually used to build the recovery.</p>
-</section>
-<section id="submission-format">
-<h2>Submission templates</h2>
-<p>When adding an entry, put the device tree repository URL in the action button. Example button markup: <code>&lt;button type="button" data-copy-tree-url="https://github.com/owner/device_tree"&gt;Copy tree URL&lt;/button&gt;</code>.</p>
-<h3>Android tree</h3>
-<pre><code>Type: Android
-Device:
-Codename:
-Supported models:
-Device tree URL:
-Tree branch:
-Android / ROM base:
-Build target:
-Kernel URL and branch:
-Kernel version:
-Vendor URL and branch:
-Vendor Android / VNDK base:
-Partition layout:
-Working features:
-Known issues:
-Build instructions:
-Maintainer:
-Last verified (YYYY-MM-DD):</code></pre>
-<h3>TWRP tree</h3>
-<pre><code>Type: TWRP
-Device:
-Codename:
-Supported models:
-Device tree URL:
-Tree branch:
-TWRP manifest branch:
-Build target:
-Kernel URL and branch:
-Kernel version:
-Recovery partition:
-Slot layout:
-Dynamic partitions:
-Data decryption (tested Android versions):
-ADB:
-MTP:
-USB OTG:
-Known issues:
-Build instructions:
-Maintainer:
-Last tested (YYYY-MM-DD):</code></pre>
+<p><strong>Manifest clarification:</strong> the TWRP manifest branch is the recovery source baseline. It does not have to match the Android version currently installed on the phone.</p>
 </section>
 <section id="submit">
-<h2>Submit a tree</h2>
-<p>Open an issue or pull request with the relevant template. Include the exact repository URL and branch, supported model numbers, and evidence for compatibility or recovery feature claims.</p>
-<ul><li><a href="https://github.com/ShortRifter/Trees/issues/new">Open a submission issue</a></li><li><a href="https://github.com/ShortRifter/Trees">Browse this repository</a></li></ul>
+<h2>Add a device tree</h2>
+<p>Fill this in to create a pre-filled GitHub submission. Submissions are reviewed before appearing in the public catalog. You do not need to edit HTML.</p>
+<form id="tree-form">
+<p><label>Tree type<br><select name="type" required><option value="Android">Android / ROM tree</option><option value="TWRP">TWRP recovery tree</option></select></label></p>
+<p><label>Device name<br><input name="device" required placeholder="Galaxy A20s"></label></p>
+<p><label>Codename<br><input name="codename" required placeholder="a20s"></label></p>
+<p><label>Supported model numbers<br><input name="models" placeholder="SM-A207F, SM-A207M"></label></p>
+<p><label>Device tree repository URL<br><input name="tree_url" type="url" required placeholder="https://github.com/owner/device_tree"></label></p>
+<p><label>Device tree branch<br><input name="tree_branch" placeholder="lineage-22.2"></label></p>
+<p><label>Android / ROM base (Android trees)<br><input name="android_base" placeholder="Android 16 / LineageOS 23"></label></p>
+<p><label>TWRP manifest branch (TWRP trees)<br><input name="twrp_branch" placeholder="twrp-12.1"></label></p>
+<p><label>Build target<br><input name="build_target" placeholder="lineage_a20s-userdebug / twrp_a20s-eng"></label></p>
+<p><label>Kernel repository and branch<br><input name="kernel" placeholder="https://github.com/owner/kernel (branch)"></label></p>
+<p><label>Kernel version<br><input name="kernel_version" placeholder="5.4"></label></p>
+<p><label>Vendor repository and base (Android trees)<br><input name="vendor" placeholder="URL, branch, Android/VNDK base"></label></p>
+<p><label>Recovery partition (TWRP trees)<br><input name="recovery_partition" placeholder="recovery / boot / vendor_boot"></label></p>
+<p><label>Partition / slot layout<br><input name="layout" placeholder="A-only, dynamic partitions, super"></label></p>
+<p><label>Features and known issues<br><textarea name="notes" rows="4" cols="60" placeholder="Working features, decryption, ADB/MTP/OTG, bugs, tested versions…"></textarea></label></p>
+<p><label>Maintainer name or GitHub username<br><input name="maintainer" placeholder="@username"></label></p>
+<p><label>Last tested date<br><input name="tested" type="date"></label></p>
+<p><button type="submit">Continue to GitHub submission</button></p>
+<p id="form-status" role="status" aria-live="polite"></p>
+</form>
+<p><strong>How entries get published:</strong> submit the issue, then a maintainer verifies the repository and adds the approved entry to <a href="https://github.com/ShortRifter/Trees/blob/main/trees.json">trees.json</a>. The page updates automatically from that file.</p>
+</section>
+<section id="listing-info">
+<h2>Listing notes</h2>
+<ul>
+<li>List exact model numbers; do not imply support for every regional variant.</li>
+<li>Include Android version, ROM base, branch, lunch/build target, kernel and vendor sources.</li>
+<li>For vendor trees, include the required stock firmware, vendor Android version, and VNDK generation when known.</li>
+<li>For recovery, state the actual TWRP manifest branch and whether recovery is on a dedicated partition, boot, vendor_boot, or init_boot.</li>
+<li>Do not claim data decryption or hardware features work unless tested. Include known bugs and the last verified date.</li>
+</ul>
 </section>
 </main>
 <footer><hr><p>Community-maintained index. Read each tree's documentation and verify compatibility before building or flashing.</p><p><a href="https://github.com/ShortRifter/Trees">ShortRifter/Trees on GitHub</a></p></footer>
-<p id="copy-status" role="status" aria-live="polite"></p>
 <script>
-function copyTreeUrl(button) {
-  const url = button.dataset.copyTreeUrl;
-  if (!url) return;
-  const status = document.getElementById("copy-status");
-  const copied = () => { status.textContent = "Tree URL copied: " + url; };
-  if (navigator.clipboard && window.isSecureContext) {
-    navigator.clipboard.writeText(url).then(copied).catch(() => fallbackCopy(url, status));
-  } else {
-    fallbackCopy(url, status);
+const catalogFields = {
+  Android: ["device","codename","models","android_base","tree_branch","kernel","vendor","layout","maintainer","tree_url"],
+  TWRP: ["device","codename","models","twrp_branch","tree_branch","kernel","recovery_partition","layout","notes","maintainer","tree_url"]
+};
+function cell(value) {
+  const td = document.createElement("td");
+  td.textContent = value || "—";
+  return td;
+}
+function linkCell(url) {
+  const td = document.createElement("td");
+  if (url) {
+    const a = document.createElement("a");
+    a.href = url; a.textContent = "Open tree"; a.rel = "noopener noreferrer";
+    td.append(a);
+  } else td.textContent = "—";
+  return td;
+}
+function addCopyCell(url) {
+  const td = document.createElement("td");
+  if (url) {
+    const button = document.createElement("button");
+    button.type = "button"; button.textContent = "Copy tree URL";
+    button.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(url);
+        button.textContent = "Copied";
+      } catch {
+        window.prompt("Copy this tree URL:", url);
+      }
+    });
+    td.append(button);
+  }
+  return td;
+}
+function renderRows(entries, type, target, count) {
+  const rows = entries.filter(item => item.type === type);
+  target.replaceChildren();
+  if (!rows.length) {
+    const tr = document.createElement("tr"), td = document.createElement("td");
+    td.colSpan = count; td.textContent = "No " + type + " trees listed yet. Use “Add a device tree” to submit one.";
+    tr.append(td); target.append(tr); return;
+  }
+  for (const item of rows) {
+    const tr = document.createElement("tr");
+    if (type === "Android") {
+      [item.device,item.codename,item.models,item.android_base,item.tree_branch,item.kernel,item.vendor,item.layout,item.maintainer].forEach(v => tr.append(cell(v)));
+    } else {
+      [item.device,item.codename,item.models,item.twrp_branch,item.tree_branch,item.kernel,item.recovery_partition,item.layout,item.notes,item.maintainer].forEach(v => tr.append(cell(v)));
+    }
+    tr.append(linkCell(item.tree_url), addCopyCell(item.tree_url));
+    target.append(tr);
   }
 }
-function fallbackCopy(url, status) {
-  const field = document.createElement("textarea");
-  field.value = url;
-  field.setAttribute("readonly", "");
-  field.style.position = "absolute";
-  field.style.left = "-9999px";
-  document.body.appendChild(field);
-  field.select();
+async function loadCatalog() {
+  const status = document.getElementById("catalog-status");
   try {
-    document.execCommand("copy");
-    status.textContent = "Tree URL copied: " + url;
+    const response = await fetch("./trees.json", {cache:"no-store"});
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    const data = await response.json();
+    const entries = Array.isArray(data) ? data : data.trees;
+    if (!Array.isArray(entries)) throw new Error("Invalid catalog format");
+    renderRows(entries, "Android", document.getElementById("android-tree-list"), 11);
+    renderRows(entries, "TWRP", document.getElementById("twrp-tree-list"), 13);
+    status.textContent = entries.length + " tree(s) listed.";
   } catch (error) {
-    status.textContent = "Could not copy automatically. Tree URL: " + url;
+    status.textContent = "Could not load trees.json. Check that the catalog data file exists and contains valid JSON.";
+    console.error(error);
   }
-  field.remove();
 }
-document.addEventListener("click", event => {
-  const button = event.target.closest("button[data-copy-tree-url]");
-  if (button) copyTreeUrl(button);
+document.getElementById("tree-form").addEventListener("submit", event => {
+  event.preventDefault();
+  const form = new FormData(event.currentTarget);
+  const type = form.get("type");
+  const labels = type === "TWRP" ? "tree-submission,twrp" : "tree-submission,android";
+  const title = "[" + type + "] " + form.get("device") + " (" + form.get("codename") + ")";
+  const lines = ["Please review this device tree submission.","",...catalogFields[type].map(key => {
+    const labels = {device:"Device",codename:"Codename",models:"Supported models",android_base:"Android / ROM base",twrp_branch:"TWRP manifest branch",tree_branch:"Tree branch",kernel:"Kernel source / branch",vendor:"Vendor source / base",recovery_partition:"Recovery partition",layout:"Partition / slot layout",notes:"Features / known issues",maintainer:"Maintainer",tree_url:"Device tree URL"};
+    return (labels[key] || key) + ": " + (form.get(key) || "Not provided");
+  }),"","Build target: " + (form.get("build_target") || "Not provided"),"Kernel version: " + (form.get("kernel_version") || "Not provided"),"Last tested: " + (form.get("tested") || "Not provided"),"","I confirm that these details are accurate to the best of my knowledge."];
+  const url = new URL("https://github.com/ShortRifter/Trees/issues/new");
+  url.searchParams.set("title", title);
+  url.searchParams.set("body", lines.join("\n"));
+  url.searchParams.set("labels", labels);
+  document.getElementById("form-status").textContent = "Opening GitHub. Review the generated issue and submit it there.";
+  window.open(url.toString(), "_blank", "noopener");
 });
+loadCatalog();
 </script>
 </body>
 </html>
