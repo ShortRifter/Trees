@@ -55,28 +55,47 @@
 </main>
 <footer><hr><p>Community-maintained index. Verify compatibility before building or flashing.</p><p><a href="https://github.com/ShortRifter/Trees">ShortRifter/Trees on GitHub</a></p></footer>
 <script>
-function setupForm(formId){
- const form=document.getElementById(formId);
- form.addEventListener("submit",event=>{
-  event.preventDefault();
-  const data=new FormData(form),type=form.dataset.type;
-  const labels={
-   device:"Device",codename:"Codename",tree_url:"Device tree repository",tree_branch:"Device tree branch",
-   twrp_branch:"TWRP manifest branch",build_target:"Build target",kernel:"Kernel repository / branch",
-   kernel_version:"Kernel version",vendor:"Vendor repository / details",recovery_partition:"Recovery partition",
-   decryption:"Data decryption",adb_mtp_otg:"ADB / MTP / USB OTG",notes:"Features and known issues",
-   maintainer:"Maintainer",tested:"Last tested"
-  };
-  const fields=[...form.querySelectorAll("input[name],textarea[name]")].map(el=>el.name);
-  const body=["Please review this device tree submission.","","Tree type: "+type,...fields.map(key=>labels[key]+": "+(String(data.get(key)||"").trim()||"Not specified"))].join("\n");
-  const title="["+type+"] "+String(data.get("device"))+" ("+String(data.get("codename"))+")";
-  const params=new URLSearchParams({title,body,labels:"tree-submission,"+(type==="TWRP"?"twrp":"android")});
-  document.getElementById(type.toLowerCase()+"-status").textContent="Opening GitHub. Sign in or create a GitHub account to submit this entry.";
-  window.open("https://github.com/ShortRifter/Trees/issues/new?"+params.toString(),"_blank","noopener,noreferrer");
- });
+function submitAndroidTree(event){
+ event.preventDefault();
+ const form=document.getElementById("android-form");
+ const data=new FormData(form);
+ const fields=[
+  ["device","Device"],["codename","Codename"],["tree_url","Device tree repository"],
+  ["tree_branch","Device tree branch"],["build_target","Build target"],
+  ["kernel","Kernel repository / branch"],["kernel_version","Kernel version"],
+  ["vendor","Vendor repository / details"],["notes","Features and known issues"],
+  ["maintainer","Maintainer"],["tested","Last tested"]
+ ];
+ const body=["Please review this Android / ROM device tree submission.","","Tree type: Android",
+  ...fields.map(([key,label])=>label+": "+(String(data.get(key)||"").trim()||"Not specified"))].join("\n");
+ const title="[Android] "+data.get("device")+" ("+data.get("codename")+")";
+ const params=new URLSearchParams({title,body,labels:"tree-submission,android"});
+ document.getElementById("android-status").textContent="Opening GitHub. Sign in or create a GitHub account to submit this Android tree.";
+ window.open("https://github.com/ShortRifter/Trees/issues/new?"+params.toString(),"_blank","noopener,noreferrer");
 }
-setupForm("android-form");
-setupForm("twrp-form");
+
+function submitTwrpTree(event){
+ event.preventDefault();
+ const form=document.getElementById("twrp-form");
+ const data=new FormData(form);
+ const fields=[
+  ["device","Device"],["codename","Codename"],["tree_url","Device tree repository"],
+  ["twrp_branch","TWRP manifest branch"],["tree_branch","Device tree branch"],
+  ["build_target","Build target"],["kernel","Kernel repository / branch"],
+  ["kernel_version","Kernel version"],["recovery_partition","Recovery partition"],
+  ["decryption","Data decryption"],["adb_mtp_otg","ADB / MTP / USB OTG"],
+  ["notes","Features and known issues"],["maintainer","Maintainer"],["tested","Last tested"]
+ ];
+ const body=["Please review this TWRP recovery device tree submission.","","Tree type: TWRP",
+  ...fields.map(([key,label])=>label+": "+(String(data.get(key)||"").trim()||"Not specified"))].join("\n");
+ const title="[TWRP] "+data.get("device")+" ("+data.get("codename")+")";
+ const params=new URLSearchParams({title,body,labels:"tree-submission,twrp"});
+ document.getElementById("twrp-status").textContent="Opening GitHub. Sign in or create a GitHub account to submit this TWRP tree.";
+ window.open("https://github.com/ShortRifter/Trees/issues/new?"+params.toString(),"_blank","noopener,noreferrer");
+}
+
+document.getElementById("android-form").addEventListener("submit",submitAndroidTree);
+document.getElementById("twrp-form").addEventListener("submit",submitTwrpTree);
 </script>
 </body>
 </html>
