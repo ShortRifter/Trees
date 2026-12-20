@@ -54,6 +54,8 @@
 <p><label>Kernel version<br><input name="kernel_version" placeholder="5.4"></label></p>
 <p><label>Vendor repository and base (Android trees)<br><input name="vendor" placeholder="URL, branch, Android/VNDK base"></label></p>
 <p><label>Recovery partition (TWRP trees)<br><input name="recovery_partition" placeholder="recovery / boot / vendor_boot"></label></p>
+<p><label>Data decryption (TWRP trees)<br><input name="decryption" placeholder="Tested Android versions, or not working"></label></p>
+<p><label>ADB / MTP / USB OTG (TWRP trees)<br><input name="adb_mtp_otg" placeholder="ADB: yes; MTP: no; OTG: yes"></label></p>
 <p><label>Partition / slot layout<br><input name="layout" placeholder="A-only, dynamic partitions, super"></label></p>
 <p><label>Features and known issues<br><textarea name="notes" rows="4" cols="60" placeholder="Working features, decryption, ADB/MTP/OTG, bugs, tested versions…"></textarea></label></p>
 <p><label>Maintainer name or GitHub username<br><input name="maintainer" placeholder="@username"></label></p>
@@ -78,7 +80,7 @@
 <script>
 const catalogFields = {
   Android: ["device","codename","models","android_base","tree_branch","kernel","vendor","layout","maintainer","tree_url"],
-  TWRP: ["device","codename","models","twrp_branch","tree_branch","kernel","recovery_partition","layout","notes","maintainer","tree_url"]
+  TWRP: ["device","codename","models","twrp_branch","tree_branch","kernel","recovery_partition","layout","decryption","adb_mtp_otg","maintainer","tree_url"]
 };
 function cell(value) {
   const td = document.createElement("td");
@@ -124,7 +126,7 @@ function renderRows(entries, type, target, count) {
     if (type === "Android") {
       [item.device,item.codename,item.models,item.android_base,item.tree_branch,item.kernel,item.vendor,item.layout,item.maintainer].forEach(v => tr.append(cell(v)));
     } else {
-      [item.device,item.codename,item.models,item.twrp_branch,item.tree_branch,item.kernel,item.recovery_partition,item.layout,item.notes,item.maintainer].forEach(v => tr.append(cell(v)));
+      [item.device,item.codename,item.models,item.twrp_branch,item.tree_branch,item.kernel,item.recovery_partition,item.layout,item.decryption,item.adb_mtp_otg,item.maintainer].forEach(v => tr.append(cell(v)));
     }
     tr.append(linkCell(item.tree_url), addCopyCell(item.tree_url));
     target.append(tr);
@@ -153,7 +155,7 @@ document.getElementById("tree-form").addEventListener("submit", event => {
   const labels = type === "TWRP" ? "tree-submission,twrp" : "tree-submission,android";
   const title = "[" + type + "] " + form.get("device") + " (" + form.get("codename") + ")";
   const lines = ["Please review this device tree submission.","",...catalogFields[type].map(key => {
-    const labels = {device:"Device",codename:"Codename",models:"Supported models",android_base:"Android / ROM base",twrp_branch:"TWRP manifest branch",tree_branch:"Tree branch",kernel:"Kernel source / branch",vendor:"Vendor source / base",recovery_partition:"Recovery partition",layout:"Partition / slot layout",notes:"Features / known issues",maintainer:"Maintainer",tree_url:"Device tree URL"};
+    const labels = {device:"Device",codename:"Codename",models:"Supported models",android_base:"Android / ROM base",twrp_branch:"TWRP manifest branch",tree_branch:"Tree branch",kernel:"Kernel source / branch",vendor:"Vendor source / base",recovery_partition:"Recovery partition",layout:"Partition / slot layout",decryption:"Data decryption",adb_mtp_otg:"ADB / MTP / USB OTG",maintainer:"Maintainer",tree_url:"Device tree URL"};
     return (labels[key] || key) + ": " + (form.get(key) || "Not provided");
   }),"","Build target: " + (form.get("build_target") || "Not provided"),"Kernel version: " + (form.get("kernel_version") || "Not provided"),"Last tested: " + (form.get("tested") || "Not provided"),"","I confirm that these details are accurate to the best of my knowledge."];
   const url = new URL("https://github.com/ShortRifter/Trees/issues/new");
