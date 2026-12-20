@@ -24,7 +24,6 @@
 
 <details>
 <summary>Build and sources (optional)</summary>
-<p><label>Build target<br><input name="build_target" placeholder="lineage_a20s-userdebug"></label></p>
 <p><label>Kernel repository and branch<br><input name="kernel" placeholder="https://github.com/owner/kernel (branch)"></label></p>
 <p><label>Vendor repository and branch<br><input name="vendor" placeholder="https://github.com/owner/vendor (branch)"></label></p>
 </details>
@@ -50,7 +49,6 @@
 
 <details>
 <summary>Build and recovery (optional)</summary>
-<p><label>Build target<br><input name="build_target" placeholder="twrp_a20s-eng"></label></p>
 <p><label>Kernel repository and branch<br><input name="kernel" placeholder="https://github.com/owner/kernel (branch)"></label></p>
 <p><label>Recovery partition<br><input name="recovery_partition" placeholder="recovery / boot / vendor_boot"></label></p>
 </details>
@@ -79,7 +77,7 @@ function submitAndroidTree(event) {
  const data = new FormData(form);
  const fields = [
   ["device","Device"],["codename","Codename"],["tree_url","Tree repository"],
-  ["tree_branch","Tree branch"],["build_target","Build target"],
+  ["tree_branch","Tree branch"],
   ["kernel","Kernel repository / branch"],["vendor","Vendor repository / branch"],
   ["notes","Features and known issues"],["maintainer","Maintainer"],["tested","Last tested"]
  ];
@@ -99,7 +97,7 @@ function submitTwrpTree(event) {
  const fields = [
   ["device","Device"],["codename","Codename"],["tree_url","Tree repository"],
   ["twrp_branch","TWRP manifest branch"],["tree_branch","Tree branch"],
-  ["build_target","Build target"],["kernel","Kernel repository / branch"],
+  ["kernel","Kernel repository / branch"],
   ["recovery_partition","Recovery partition"],["decryption","Data decryption"],
   ["adb_mtp_otg","ADB / MTP / USB OTG"],["notes","Features and known issues"],
   ["maintainer","Maintainer"],["tested","Last tested"]
