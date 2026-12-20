@@ -1,3 +1,15 @@
 {
-  "trees": []
+  "trees": [{
+"type": "Android",
+"device": "Pixel Tablet",
+"codename": "tangorpro",
+"tree_url": "https://github.com/Evolution-X-Devices/device_google_tangorpro",
+"tree_branch": "cnb",
+"android_versions": "17",
+"kernel": "",
+"vendor": "",
+"notes": "",
+"maintainer": "",
+"tested": ""
+}]
 }
