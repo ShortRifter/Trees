@@ -87,7 +87,7 @@ function submitAndroidTree(event) {
   type: "Android",
   ...Object.fromEntries(fields.map(([key]) => [key, String(data.get(key) || "").trim()]))
  };
- const body = JSON.stringify(entry, null, 2);
+ const body = JSON.stringify({ trees: [entry] }, null, 2);
  const title = "[Android] " + data.get("device") + " (" + data.get("codename") + ")";
  const params = new URLSearchParams({title, body, labels:"tree-submission,android"});
  document.getElementById("android-status").textContent = "Opening GitHub. Sign in to submit.";
