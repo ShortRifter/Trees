@@ -45,8 +45,8 @@
 <p><label>Codename<br><input name="codename" required placeholder="a20s"></label></p>
 <p><label>Tree repository URL<br><input name="tree_url" type="url" required placeholder="https://github.com/owner/device_tree"></label></p>
 <p><label>TWRP manifest branch<br><input name="twrp_branch" required placeholder="twrp-12.1"></label></p>
-<p><label>Tree branch<br><input name="tree_branch" placeholder="android-12.1"></label></p>
-<p><label><input type="checkbox" name="tree_branch_same_as_twrp"> Device tree branch name same as TWRP's</label></p>
+<p id="tree-branch-field" hidden><label>Tree branch<br><input name="tree_branch" placeholder="android-12.1"></label></p>
+<p><label><input type="checkbox" name="tree_branch_same_as_twrp" checked> Device tree branch name same as TWRP's</label></p>
 
 <details>
 <summary>Build and recovery (optional)</summary>
@@ -121,18 +121,18 @@ const twrpForm = document.getElementById("twrp-form");
 const sameBranchCheckbox = twrpForm.elements.namedItem("tree_branch_same_as_twrp");
 const twrpBranchInput = twrpForm.elements.namedItem("twrp_branch");
 const treeBranchInput = twrpForm.elements.namedItem("tree_branch");
+const treeBranchField = document.getElementById("tree-branch-field");
 
 function syncTwrpTreeBranch() {
  if (sameBranchCheckbox.checked) {
   treeBranchInput.value = twrpBranchInput.value;
-  treeBranchInput.readOnly = true;
- } else {
-  treeBranchInput.readOnly = false;
  }
+ treeBranchField.hidden = sameBranchCheckbox.checked;
 }
 
 sameBranchCheckbox.addEventListener("change", syncTwrpTreeBranch);
 twrpBranchInput.addEventListener("input", syncTwrpTreeBranch);
+syncTwrpTreeBranch();
 
 document.getElementById("android-form").addEventListener("submit", submitAndroidTree);
 twrpForm.addEventListener("submit", submitTwrpTree);
