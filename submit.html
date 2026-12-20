@@ -46,6 +46,7 @@
 <p><label>Tree repository URL<br><input name="tree_url" type="url" required placeholder="https://github.com/owner/device_tree"></label></p>
 <p><label>TWRP manifest branch<br><input name="twrp_branch" required placeholder="twrp-12.1"></label></p>
 <p><label>Tree branch<br><input name="tree_branch" placeholder="android-12.1"></label></p>
+<p><label><input type="checkbox" name="tree_branch_same_as_twrp"> Device tree branch name same as TWRP's</label></p>
 
 <details>
 <summary>Build and recovery (optional)</summary>
@@ -106,7 +107,8 @@ function submitTwrpTree(event) {
  ];
  const entry = {
   type: "TWRP",
-  ...Object.fromEntries(fields.map(([key]) => [key, String(data.get(key) || "").trim()]))
+  ...Object.fromEntries(fields.map(([key]) => [key, String(data.get(key) || "").trim()])),
+  tree_branch_same_as_twrp: form.elements.namedItem("tree_branch_same_as_twrp").checked
  };
  const body = JSON.stringify(entry, null, 2);
  const title = "[TWRP] " + data.get("device") + " (" + data.get("codename") + ")";
@@ -115,8 +117,25 @@ function submitTwrpTree(event) {
  window.open("https://github.com/ShortRifter/Trees/issues/new?" + params.toString(), "_blank", "noopener,noreferrer");
 }
 
+const twrpForm = document.getElementById("twrp-form");
+const sameBranchCheckbox = twrpForm.elements.namedItem("tree_branch_same_as_twrp");
+const twrpBranchInput = twrpForm.elements.namedItem("twrp_branch");
+const treeBranchInput = twrpForm.elements.namedItem("tree_branch");
+
+function syncTwrpTreeBranch() {
+ if (sameBranchCheckbox.checked) {
+  treeBranchInput.value = twrpBranchInput.value;
+  treeBranchInput.readOnly = true;
+ } else {
+  treeBranchInput.readOnly = false;
+ }
+}
+
+sameBranchCheckbox.addEventListener("change", syncTwrpTreeBranch);
+twrpBranchInput.addEventListener("input", syncTwrpTreeBranch);
+
 document.getElementById("android-form").addEventListener("submit", submitAndroidTree);
-document.getElementById("twrp-form").addEventListener("submit", submitTwrpTree);
+twrpForm.addEventListener("submit", submitTwrpTree);
 </script>
 </body>
 </html>
