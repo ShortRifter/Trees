@@ -111,7 +111,7 @@ function submitTwrpTree(event) {
   ...Object.fromEntries(fields.map(([key]) => [key, String(data.get(key) || "").trim()])),
   tree_branch_same_as_twrp: form.elements.namedItem("tree_branch_same_as_twrp").checked
  };
- const body = JSON.stringify(entry, null, 2);
+ const body = JSON.stringify({ trees: [entry] }, null, 2);
  const title = "[TWRP] " + data.get("device") + " (" + data.get("codename") + ")";
  const params = new URLSearchParams({title, body, labels:"tree-submission,twrp"});
  document.getElementById("twrp-status").textContent = "Opening GitHub. Sign in to submit.";
