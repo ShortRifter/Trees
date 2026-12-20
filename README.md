@@ -1,15 +1,42 @@
 # Android Device Tree Index
 
-A GitHub Pages catalog for Android ROM device trees and TWRP recovery device trees.
+A GitHub Pages catalog for Android ROM / AOSP device trees and TWRP recovery device trees.
 
 ## Catalog sections
 
-- **Android device trees:** device and codename, supported Android versions, device tree repository and branch, kernel and vendor sources, features, known issues, maintainer, and verification date.
-- **TWRP device trees:** device and codename, TWRP manifest branch, device tree and kernel sources, recovery partition, decryption status, ADB/MTP/OTG status, known issues, maintainer, and test date.
+- **Android / AOSP trees:** device and codename, supported Android versions, one or more device tree repositories, supported branches, kernel and vendor sources, features, known issues, maintainer, and verification date.
+- **TWRP trees:** device and codename, one or more recovery tree repositories, TWRP manifest branches, device tree branches, kernel source, recovery partition, decryption, ADB/MTP/OTG, known issues, maintainer, and test date.
 
-Android / ROM submissions include the Android versions that the tree supports. The device tree branch identifies the source revision; it is separate from the supported Android versions field. The forms do not ask for supported model numbers or a general partition / slot layout.
+Each repository is a separate object in the top-level `trees` array. A single submission can add multiple repository objects for the same device. Branch fields (`tree_branch` and `twrp_branch`) accept comma-separated names. An empty branch field means **all branches**.
 
-No device entries are pre-populated. Add only repositories and compatibility information that have been checked.
+Android submissions include supported Android versions separately from source branches. The device tree branch identifies the source revision; it is not the Android version field.
+
+## JSON structure
+
+A submission generates a complete JSON document with a top-level `trees` array. Multiple entries are supported, including multiple entries with the same type and codename:
+
+```json
+{
+  "trees": [
+    {
+      "type": "Android",
+      "device": "Example phone",
+      "codename": "example",
+      "tree_url": "https://github.com/owner/device_tree_a",
+      "tree_branch": "lineage-23.0, lineage-22.2"
+    },
+    {
+      "type": "Android",
+      "device": "Example phone",
+      "codename": "example",
+      "tree_url": "https://github.com/owner/device_tree_b",
+      "tree_branch": ""
+    }
+  ]
+}
+```
+
+The empty `tree_branch` value in the second entry means all branches.
 
 ## GitHub Pages
 
@@ -21,4 +48,4 @@ Expected URL: https://shortrifter.github.io/Trees/
 
 ## Contributing
 
-Use the separate Android / ROM or TWRP form on the website. Each form creates a prefilled GitHub issue for maintainer review; submitters need a GitHub account. Keep Android ROM trees and TWRP recovery trees as separate entries, even when they share a codename.
+Use the separate Android / AOSP / ROM or TWRP form on the website. Add another repository row for each separate tree repository. Each form creates a prefilled GitHub issue for maintainer review; submitters need a GitHub account. Copy the generated complete JSON into `trees.json`, combining it with existing entries instead of deleting entries already in the catalog.
