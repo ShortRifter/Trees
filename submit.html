@@ -3,99 +3,118 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Submit an Android or TWRP device tree for review.">
 <title>Submit a tree | Android Device Tree Index</title>
 </head>
 <body>
-<header><h1>Android Device Tree Index</h1><nav><a href="index.html">Home</a> | <a href="android.html">Android trees</a> | <a href="twrp.html">TWRP trees</a> | <a href="submit.html">Submit a tree</a></nav></header>
+<header>
+<h1>Android Device Tree Index</h1>
+<nav><a href="index.html">Home</a> | <a href="android.html">Android trees</a> | <a href="twrp.html">TWRP trees</a> | <a href="submit.html">Submit</a></nav>
+</header>
 <main>
-<section>
-<h2>Submit an Android / ROM tree</h2>
-<p>Use this form for Android ROM device trees. The tree branch identifies the source revision; there is no separate Android / ROM base field. Sign in or create a free GitHub account when submitting the issue.</p>
-<form id="android-form" data-type="Android">
+<h2>Submit a device tree</h2>
+<p>Choose the type of tree. Submissions open a GitHub issue for review.</p>
+
+<details>
+<summary>Android / ROM tree</summary>
+<form id="android-form">
 <p><label>Device name<br><input name="device" required placeholder="Galaxy A20s"></label></p>
 <p><label>Codename<br><input name="codename" required placeholder="a20s"></label></p>
-<p><label>Device tree repository URL<br><input name="tree_url" type="url" required placeholder="https://github.com/owner/device_tree"></label></p>
-<p><label>Device tree branch<br><input name="tree_branch" required placeholder="lineage-23.0"></label></p>
+<p><label>Tree repository URL<br><input name="tree_url" type="url" required placeholder="https://github.com/owner/device_tree"></label></p>
+<p><label>Tree branch<br><input name="tree_branch" required placeholder="lineage-23.0"></label></p>
+
+<details>
+<summary>Build and sources (optional)</summary>
 <p><label>Build target<br><input name="build_target" placeholder="lineage_a20s-userdebug"></label></p>
 <p><label>Kernel repository and branch<br><input name="kernel" placeholder="https://github.com/owner/kernel (branch)"></label></p>
-<p><label>Kernel version<br><input name="kernel_version" placeholder="5.4"></label></p>
-<p><label>Vendor repository / details<br><input name="vendor" placeholder="Repository URL and branch, if applicable"></label></p>
-<p><label>Features and known issues<br><textarea name="notes" rows="4" cols="60"></textarea></label></p>
-<p><label>Maintainer name or GitHub username<br><input name="maintainer" placeholder="@username"></label></p>
-<p><label>Last tested date<br><input name="tested" type="date"></label></p>
-<p><button type="submit">Continue to GitHub to submit Android tree</button></p>
+<p><label>Vendor repository and branch<br><input name="vendor" placeholder="https://github.com/owner/vendor (branch)"></label></p>
+</details>
+<details>
+<summary>Additional information (optional)</summary>
+<p><label>Features and known issues<br><textarea name="notes" rows="3" cols="50"></textarea></label></p>
+<p><label>Maintainer<br><input name="maintainer" placeholder="GitHub username"></label></p>
+<p><label>Last tested<br><input name="tested" type="date"></label></p>
+</details>
+<p><button type="submit">Submit Android tree</button></p>
 <p id="android-status" role="status" aria-live="polite"></p>
 </form>
-</section>
-<hr>
-<section>
-<h2>Submit a TWRP recovery tree</h2>
-<p>Use this separate form for TWRP recovery device trees and recovery-specific compatibility details.</p>
-<form id="twrp-form" data-type="TWRP">
+</details>
+
+<details>
+<summary>TWRP recovery tree</summary>
+<form id="twrp-form">
 <p><label>Device name<br><input name="device" required placeholder="Galaxy A20s"></label></p>
 <p><label>Codename<br><input name="codename" required placeholder="a20s"></label></p>
-<p><label>Device tree repository URL<br><input name="tree_url" type="url" required placeholder="https://github.com/owner/device_tree"></label></p>
+<p><label>Tree repository URL<br><input name="tree_url" type="url" required placeholder="https://github.com/owner/device_tree"></label></p>
 <p><label>TWRP manifest branch<br><input name="twrp_branch" required placeholder="twrp-12.1"></label></p>
-<p><label>Device tree branch<br><input name="tree_branch" placeholder="android-12.1"></label></p>
+<p><label>Tree branch<br><input name="tree_branch" placeholder="android-12.1"></label></p>
+
+<details>
+<summary>Build and recovery (optional)</summary>
 <p><label>Build target<br><input name="build_target" placeholder="twrp_a20s-eng"></label></p>
 <p><label>Kernel repository and branch<br><input name="kernel" placeholder="https://github.com/owner/kernel (branch)"></label></p>
-<p><label>Kernel version<br><input name="kernel_version" placeholder="5.4"></label></p>
 <p><label>Recovery partition<br><input name="recovery_partition" placeholder="recovery / boot / vendor_boot"></label></p>
-<p><label>Data decryption<br><input name="decryption" placeholder="Tested Android versions, or not working"></label></p>
+</details>
+<details>
+<summary>Recovery features (optional)</summary>
+<p><label>Data decryption<br><input name="decryption" placeholder="Working / not working; Android versions tested"></label></p>
 <p><label>ADB / MTP / USB OTG<br><input name="adb_mtp_otg" placeholder="ADB: yes; MTP: no; OTG: yes"></label></p>
-<p><label>Features and known issues<br><textarea name="notes" rows="4" cols="60"></textarea></label></p>
-<p><label>Maintainer name or GitHub username<br><input name="maintainer" placeholder="@username"></label></p>
-<p><label>Last tested date<br><input name="tested" type="date"></label></p>
-<p><button type="submit">Continue to GitHub to submit TWRP tree</button></p>
+</details>
+<details>
+<summary>Additional information (optional)</summary>
+<p><label>Features and known issues<br><textarea name="notes" rows="3" cols="50"></textarea></label></p>
+<p><label>Maintainer<br><input name="maintainer" placeholder="GitHub username"></label></p>
+<p><label>Last tested<br><input name="tested" type="date"></label></p>
+</details>
+<p><button type="submit">Submit TWRP tree</button></p>
 <p id="twrp-status" role="status" aria-live="polite"></p>
 </form>
-</section>
-<p>Approved entries are added to <a href="https://github.com/ShortRifter/Trees/blob/main/trees.json">trees.json</a>.</p>
+</details>
 </main>
-<footer><hr><p>Community-maintained index. Verify compatibility before building or flashing.</p><p><a href="https://github.com/ShortRifter/Trees">ShortRifter/Trees on GitHub</a></p></footer>
-<script>
-function submitAndroidTree(event){
- event.preventDefault();
- const form=document.getElementById("android-form");
- const data=new FormData(form);
- const fields=[
-  ["device","Device"],["codename","Codename"],["tree_url","Device tree repository"],
-  ["tree_branch","Device tree branch"],["build_target","Build target"],
-  ["kernel","Kernel repository / branch"],["kernel_version","Kernel version"],
-  ["vendor","Vendor repository / details"],["notes","Features and known issues"],
-  ["maintainer","Maintainer"],["tested","Last tested"]
- ];
- const body=["Please review this Android / ROM device tree submission.","","Tree type: Android",
-  ...fields.map(([key,label])=>label+": "+(String(data.get(key)||"").trim()||"Not specified"))].join("\n");
- const title="[Android] "+data.get("device")+" ("+data.get("codename")+")";
- const params=new URLSearchParams({title,body,labels:"tree-submission,android"});
- document.getElementById("android-status").textContent="Opening GitHub. Sign in or create a GitHub account to submit this Android tree.";
- window.open("https://github.com/ShortRifter/Trees/issues/new?"+params.toString(),"_blank","noopener,noreferrer");
-}
+<footer><hr><a href="https://github.com/ShortRifter/Trees">GitHub repository</a></footer>
 
-function submitTwrpTree(event){
+<script>
+function submitAndroidTree(event) {
  event.preventDefault();
- const form=document.getElementById("twrp-form");
- const data=new FormData(form);
- const fields=[
-  ["device","Device"],["codename","Codename"],["tree_url","Device tree repository"],
-  ["twrp_branch","TWRP manifest branch"],["tree_branch","Device tree branch"],
-  ["build_target","Build target"],["kernel","Kernel repository / branch"],
-  ["kernel_version","Kernel version"],["recovery_partition","Recovery partition"],
-  ["decryption","Data decryption"],["adb_mtp_otg","ADB / MTP / USB OTG"],
+ const form = document.getElementById("android-form");
+ const data = new FormData(form);
+ const fields = [
+  ["device","Device"],["codename","Codename"],["tree_url","Tree repository"],
+  ["tree_branch","Tree branch"],["build_target","Build target"],
+  ["kernel","Kernel repository / branch"],["vendor","Vendor repository / branch"],
   ["notes","Features and known issues"],["maintainer","Maintainer"],["tested","Last tested"]
  ];
- const body=["Please review this TWRP recovery device tree submission.","","Tree type: TWRP",
-  ...fields.map(([key,label])=>label+": "+(String(data.get(key)||"").trim()||"Not specified"))].join("\n");
- const title="[TWRP] "+data.get("device")+" ("+data.get("codename")+")";
- const params=new URLSearchParams({title,body,labels:"tree-submission,twrp"});
- document.getElementById("twrp-status").textContent="Opening GitHub. Sign in or create a GitHub account to submit this TWRP tree.";
- window.open("https://github.com/ShortRifter/Trees/issues/new?"+params.toString(),"_blank","noopener,noreferrer");
+ const body = ["Android / ROM tree submission","",
+  ...fields.map(([key,label]) => label + ": " + (String(data.get(key) || "").trim() || "Not specified"))
+ ].join("\n");
+ const title = "[Android] " + data.get("device") + " (" + data.get("codename") + ")";
+ const params = new URLSearchParams({title, body, labels:"tree-submission,android"});
+ document.getElementById("android-status").textContent = "Opening GitHub. Sign in to submit.";
+ window.open("https://github.com/ShortRifter/Trees/issues/new?" + params.toString(), "_blank", "noopener,noreferrer");
 }
 
-document.getElementById("android-form").addEventListener("submit",submitAndroidTree);
-document.getElementById("twrp-form").addEventListener("submit",submitTwrpTree);
+function submitTwrpTree(event) {
+ event.preventDefault();
+ const form = document.getElementById("twrp-form");
+ const data = new FormData(form);
+ const fields = [
+  ["device","Device"],["codename","Codename"],["tree_url","Tree repository"],
+  ["twrp_branch","TWRP manifest branch"],["tree_branch","Tree branch"],
+  ["build_target","Build target"],["kernel","Kernel repository / branch"],
+  ["recovery_partition","Recovery partition"],["decryption","Data decryption"],
+  ["adb_mtp_otg","ADB / MTP / USB OTG"],["notes","Features and known issues"],
+  ["maintainer","Maintainer"],["tested","Last tested"]
+ ];
+ const body = ["TWRP recovery tree submission","",
+  ...fields.map(([key,label]) => label + ": " + (String(data.get(key) || "").trim() || "Not specified"))
+ ].join("\n");
+ const title = "[TWRP] " + data.get("device") + " (" + data.get("codename") + ")";
+ const params = new URLSearchParams({title, body, labels:"tree-submission,twrp"});
+ document.getElementById("twrp-status").textContent = "Opening GitHub. Sign in to submit.";
+ window.open("https://github.com/ShortRifter/Trees/issues/new?" + params.toString(), "_blank", "noopener,noreferrer");
+}
+
+document.getElementById("android-form").addEventListener("submit", submitAndroidTree);
+document.getElementById("twrp-form").addEventListener("submit", submitTwrpTree);
 </script>
 </body>
 </html>
