@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="TWRP recovery device trees and tested recovery features.">
+<title>TWRP trees | Android Device Tree Index</title>
+</head>
+<body>
+<header><h1>Android Device Tree Index</h1><nav><a href="index.html">Home</a> | <a href="android.html">Android trees</a> | <a href="twrp.html">TWRP trees</a> | <a href="submit.html">Submit a tree</a></nav></header>
+<main>
+
+<section><h2>TWRP recovery trees</h2><p>Recovery trees are listed separately from ROM trees. The manifest branch describes the recovery source baseline, not necessarily the Android version installed on the phone.</p><p id="catalog-status" role="status" aria-live="polite">Loading catalog…</p>
+<table><caption>TWRP device tree catalog</caption><thead><tr><th>Device</th><th>Codename</th><th>Supported models</th><th>TWRP manifest branch</th><th>Tree branch</th><th>Kernel source / branch</th><th>Recovery partition</th><th>Slots / dynamic partitions</th><th>Decryption</th><th>ADB / MTP / OTG</th><th>Maintainer</th><th>Source</th><th>Actions</th></tr></thead><tbody id="tree-list"><tr><td colspan="13">Loading…</td></tr></tbody></table>
+<p><a href="submit.html">Submit a TWRP tree</a></p></section>
+
+</main>
+<footer><hr><p>Community-maintained index. Verify compatibility before building or flashing.</p><p><a href="https://github.com/ShortRifter/Trees">ShortRifter/Trees on GitHub</a></p></footer>
+<script>
+
+function cell(value){const td=document.createElement("td");td.textContent=value||"—";return td;}
+async function load(){const status=document.getElementById("catalog-status"),target=document.getElementById("tree-list");try{const r=await fetch("./trees.json",{cache:"no-store"});if(!r.ok)throw Error(r.status);const d=await r.json(),items=(Array.isArray(d)?d:d.trees).filter(x=>x.type==="TWRP");target.replaceChildren();if(!items.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=13;td.textContent="No TWRP trees listed yet.";tr.append(td);target.append(tr);}for(const x of items){const tr=document.createElement("tr");[x.device,x.codename,x.models,x.twrp_branch,x.tree_branch,x.kernel,x.recovery_partition,x.layout,x.decryption,x.adb_mtp_otg,x.maintainer].forEach(v=>tr.append(cell(v)));const td=document.createElement("td");if(x.tree_url){const a=document.createElement("a");a.href=x.tree_url;a.textContent="Open tree";a.rel="noopener noreferrer";td.append(a);}tr.append(td);const action=document.createElement("td");if(x.tree_url){const b=document.createElement("button");b.type="button";b.textContent="Copy URL";b.onclick=async()=>{try{await navigator.clipboard.writeText(x.tree_url);b.textContent="Copied";}catch{window.prompt("Copy tree URL:",x.tree_url);}};action.append(b);}tr.append(action);target.append(tr);}status.textContent=items.length+" TWRP tree(s) listed.";}catch(e){status.textContent="Could not load trees.json.";console.error(e);}}load();
+
+</script>
+</body>
+</html>
