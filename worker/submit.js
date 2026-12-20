@@ -111,7 +111,7 @@ async function handle(request, env) {
   });
 
   const file = await github("/repos/" + OWNER + "/" + REPO + "/contents/trees.json?ref=" + encodeURIComponent(branch), env);
-  const decoded = atob(file.content.replace(/\\n/g,""));
+  const decoded = atob(file.content.replace(/\n/g,""));
   const bytes = Uint8Array.from(decoded, c => c.charCodeAt(0));
   const current = JSON.parse(new TextDecoder().decode(bytes));
   if (!Array.isArray(current.trees)) throw new Error("Catalog JSON has an invalid format.");
@@ -120,7 +120,7 @@ async function handle(request, env) {
     method:"PUT", headers:{"Content-Type":"application/json"},
     body:JSON.stringify({
       message:"Add " + item.type + " tree: " + item.device + " (" + item.codename + ")",
-      content:toBase64Utf8(JSON.stringify(current,null,2) + "\\n"),
+      content:toBase64Utf8(JSON.stringify(current,null,2) + "\n"),
       sha:file.sha,
       branch
     })
@@ -138,11 +138,20 @@ async function handle(request, env) {
     "- Submitted: " + item.submitted_at,
     "",
     "Please check model compatibility, branch/buildability, licensing, and all feature claims."
-  ].join("\\n");
+  ].join("\n");
   const pr = await github("/repos/" + OWNER + "/" + REPO + "/pulls", env, {
     method:"POST", headers:{"Content-Type":"application/json"},
     body:JSON.stringify({title,head:branch,base:BASE,body,maintainer_can_modify:true})
   });
   return json({url:pr.html_url,number:pr.number},201,headers);
 }
-export default { fetch: handle };
+export default {
+  async fetch(request, env) {
+    try {
+      return await handle(request, env);
+    } catch (error) {
+      const origin = request.headers.get("Origin") || "";
+      return json({error:"Could not create the pull request. Please try again later."},500,cors(origin,env));
+    }
+  }
+};
