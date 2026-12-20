@@ -12,16 +12,16 @@
 <nav><a href="index.html">Home</a> | <a href="android.html">Android trees</a> | <a href="twrp.html">TWRP trees</a> | <a href="submit.html">Submit a tree</a> | <a href="manage.html">Review submissions</a></nav>
 </header>
 <main>
-<h2>Review open submissions</h2>
-<p>Fetches open GitHub issues, finds submissions containing valid tree JSON, and merges them with the current catalog. Nothing is committed automatically.</p>
-<p><button type="button" id="fetch-issues">Fetch all open issues</button></p>
+<h2>Review open issues</h2>
+<p>Fetch the repository's open issues, select the tree submissions you want, and build an updated trees.json. Existing entries are kept. Nothing is committed automatically.</p>
+<p><button type="button" id="fetch-issues">Fetch open issues</button></p>
 <p id="status" role="status" aria-live="polite">Ready.</p>
 
 <section id="submission-section" hidden>
-<h3>Tree submissions found</h3>
+<h3>Open issues</h3>
 <p id="issue-summary"></p>
 <ul id="submission-list"></ul>
-<p><button type="button" id="build-json">Build merged trees.json</button></p>
+<p><button type="button" id="build-json">Build trees.json from selected issues</button></p>
 </section>
 
 <section id="result-section" hidden>
@@ -29,7 +29,7 @@
 <p id="merge-summary"></p>
 <p><button type="button" id="copy-json">Copy JSON</button> <button type="button" id="download-json">Download trees.json</button></p>
 <p><label>Complete JSON file<br><textarea id="json-output" rows="24" cols="100" readonly></textarea></label></p>
-<p>Copy this entire file over <code>trees.json</code> and commit it. Existing entries are preserved.</p>
+<p>Copy or download this complete file, then replace the repository's trees.json with it and commit. Existing entries are preserved.</p>
 </section>
 </main>
 <footer><hr><a href="https://github.com/ShortRifter/Trees">GitHub repository</a></footer>
@@ -38,7 +38,7 @@
 const repoApi = "https://api.github.com/repos/ShortRifter/Trees";
 const catalogUrl = "https://raw.githubusercontent.com/ShortRifter/Trees/main/trees.json";
 let currentCatalog = [];
-let validSubmissions = [];
+let openIssues = [];
 let mergedText = "";
 
 function extractFirstJsonObject(text) {
@@ -55,33 +55,109 @@ function extractFirstJsonObject(text) {
   }
   if (ch === '"') inString = true;
   else if (ch === "{") depth++;
-  else if (ch === "}" && --depth === 0) return text.slice(start, i + 1);
+  else if (ch === "}") {
+   depth--;
+   if (depth === 0) return text.slice(start, i + 1);
+  }
  }
  return null;
 }
 
-function parseIssueBody(body) {
- const candidates = [String(body || "").trim()];
- for (const match of String(body || "").matchAll(/```(?:json)?\s*([\s\S]*?)```/gi)) {
+function validTreeEntries(entries) {
+ return entries.filter(entry =>
+  entry && typeof entry === "object" &&
+  ["Android", "TWRP"].includes(entry.type) &&
+  String(entry.device || "").trim() &&
+  String(entry.codename || "").trim() &&
+  /^https?:\/\//i.test(String(entry.tree_url || "").trim())
+ );
+}
+
+function parseLegacyIssue(body, title) {
+ const fields = {};
+ const aliases = {
+  "device":"device",
+  "codename":"codename",
+  "tree repository":"tree_url",
+  "tree repository url":"tree_url",
+  "twrp manifest branch":"twrp_branch",
+  "twrp manifest branches":"twrp_branch",
+  "tree branch":"tree_branch",
+  "tree branches":"tree_branch",
+  "android versions supported":"android_versions",
+  "android versions":"android_versions",
+  "kernel repository / branch":"kernel",
+  "vendor repository / branch":"vendor",
+  "recovery partition":"recovery_partition",
+  "data decryption":"decryption",
+  "adb / mtp / usb otg":"adb_mtp_otg",
+  "features and known issues":"notes",
+  "maintainer":"maintainer",
+  "last tested":"tested"
+ };
+ for (const line of String(body || "").split(/\r?\n/)) {
+  const clean = line.trim().replace(/\\+$/, "").trim();
+  const colon = clean.indexOf(":");
+  if (colon < 0) continue;
+  const key = clean.slice(0, colon).trim().toLowerCase();
+  let value = clean.slice(colon + 1).trim();
+  if (/^not specified$/i.test(value)) value = "";
+  if (key === "tree repository" || key === "tree repository url") {
+   const markdown = value.match(/\]\((https?:\/\/[^)]+)\)/);
+   if (markdown) value = markdown[1];
+   else value = value.replace(/^\[|\]$/g, "");
+  }
+  if (aliases[key]) fields[aliases[key]] = value;
+ }
+ const source = String(body || "");
+ const isTwrp = /^\[twrp\]/i.test(String(title || "")) ||
+  /twrp recovery tree submission/i.test(source) || Boolean(fields.twrp_branch);
+ const entry = {
+  type: isTwrp ? "TWRP" : "Android",
+  device: fields.device || "",
+  codename: fields.codename || "",
+  tree_url: fields.tree_url || "",
+  ...(isTwrp ? {
+   twrp_branch: fields.twrp_branch || "",
+   tree_branch: fields.tree_branch || "",
+   tree_branch_same_as_twrp: Boolean(fields.twrp_branch && fields.twrp_branch === fields.tree_branch),
+   recovery_partition: fields.recovery_partition || "",
+   decryption: fields.decryption || "",
+   adb_mtp_otg: fields.adb_mtp_otg || ""
+  } : {
+   tree_branch: fields.tree_branch || "",
+   android_versions: fields.android_versions || "",
+   vendor: fields.vendor || ""
+  }),
+  kernel: fields.kernel || "",
+  notes: fields.notes || "",
+  maintainer: fields.maintainer || "",
+  tested: fields.tested || ""
+ };
+ return validTreeEntries([entry]);
+}
+
+function parseIssueBody(body, title) {
+ const source = String(body || "");
+ const candidates = [source.trim()];
+ for (const match of source.matchAll(/```(?:json)?\s*([\s\S]*?)```/gi)) {
   candidates.push(match[1].trim());
  }
- const extracted = extractFirstJsonObject(String(body || ""));
+ const extracted = extractFirstJsonObject(source);
  if (extracted) candidates.push(extracted);
  for (const candidate of candidates) {
   try {
    const parsed = JSON.parse(candidate);
-   const entries = Array.isArray(parsed) ? parsed : Array.isArray(parsed.trees) ? parsed.trees : parsed.type ? [parsed] : [];
-   const valid = entries.filter(entry =>
-    entry && typeof entry === "object" &&
-    ["Android", "TWRP"].includes(entry.type) &&
-    String(entry.device || "").trim() &&
-    String(entry.codename || "").trim() &&
-    /^https?:\/\//i.test(String(entry.tree_url || "").trim())
-   );
-   if (valid.length) return valid;
+   const entries = Array.isArray(parsed) ? parsed :
+    Array.isArray(parsed.trees) ? parsed.trees :
+    parsed.type ? [parsed] : [];
+   const valid = validTreeEntries(entries);
+   if (valid.length) return { entries: valid, format: "JSON" };
   } catch (_) {}
  }
- return [];
+ const legacy = parseLegacyIssue(source, title);
+ if (legacy.length) return { entries: legacy, format: "older issue format" };
+ return { entries: [], format: "not a tree submission" };
 }
 
 function normalizeUrl(value) {
@@ -106,13 +182,13 @@ function splitList(value) {
 
 function mergeBranchLists(current, incoming) {
  const a = splitList(current), b = splitList(incoming);
+ // An empty list means all branches, so it takes precedence over a limited list.
  if (!a.length || !b.length) return "";
  return [...new Set([...a, ...b])].join(", ");
 }
 
 function mergeTextLists(current, incoming) {
- const a = splitList(current), b = splitList(incoming);
- return [...new Set([...a, ...b])].join(", ");
+ return [...new Set([...splitList(current), ...splitList(incoming)])].join(", ");
 }
 
 function mergeEntry(existing, incoming) {
@@ -129,7 +205,8 @@ function mergeEntry(existing, incoming) {
   }
  }
  if (merged.type === "TWRP") {
-  merged.tree_branch_same_as_twrp = String(merged.tree_branch || "").trim() === String(merged.twrp_branch || "").trim();
+  merged.tree_branch_same_as_twrp =
+   String(merged.tree_branch || "").trim() === String(merged.twrp_branch || "").trim();
  }
  return merged;
 }
@@ -152,22 +229,26 @@ async function fetchAllOpenIssues() {
  return all;
 }
 
-function renderSubmissionList() {
+function renderIssueList() {
  const list = document.getElementById("submission-list");
  list.replaceChildren();
- validSubmissions.forEach((submission, index) => {
+ openIssues.forEach((issue, index) => {
   const li = document.createElement("li");
   const label = document.createElement("label");
   const checkbox = document.createElement("input");
   checkbox.type = "checkbox";
-  checkbox.checked = true;
+  checkbox.checked = issue.entries.length > 0;
+  checkbox.disabled = issue.entries.length === 0;
   checkbox.dataset.index = String(index);
   const link = document.createElement("a");
-  link.href = submission.url;
+  link.href = issue.url;
   link.target = "_blank";
   link.rel = "noopener noreferrer";
-  link.textContent = "#" + submission.number + " — " + submission.title;
-  label.append(checkbox, " ", link, " (" + submission.entries.length + " tree(s))");
+  link.textContent = "#" + issue.number + " — " + issue.title;
+  const info = issue.entries.length
+   ? " (" + issue.entries.length + " tree(s), " + issue.format + ")"
+   : " (not recognized as a tree submission)";
+  label.append(checkbox, " ", link, info);
   li.append(label);
   list.append(li);
  });
@@ -177,7 +258,7 @@ async function fetchSubmissions() {
  const status = document.getElementById("status");
  const button = document.getElementById("fetch-issues");
  button.disabled = true;
- status.textContent = "Fetching open issues and the current trees.json…";
+ status.textContent = "Fetching open issues and current trees.json…";
  document.getElementById("submission-section").hidden = true;
  document.getElementById("result-section").hidden = true;
  try {
@@ -185,35 +266,31 @@ async function fetchSubmissions() {
    fetchAllOpenIssues(),
    fetch(catalogUrl, { cache: "no-store" })
   ]);
-  if (!catalogResponse.ok) throw new Error("Could not read the current trees.json (HTTP " + catalogResponse.status + ").");
+  if (!catalogResponse.ok) throw new Error("Could not read current trees.json (HTTP " + catalogResponse.status + ").");
   const catalogData = await catalogResponse.json();
-  if (!catalogData || !Array.isArray(catalogData.trees)) throw new Error("The current trees.json does not contain a valid trees array.");
+  if (!catalogData || !Array.isArray(catalogData.trees)) throw new Error("Current trees.json does not contain a valid trees array.");
   currentCatalog = catalogData.trees;
-  validSubmissions = [];
-  let invalid = 0;
-  for (const issue of issues) {
-   const entries = parseIssueBody(issue.body);
-   if (entries.length) {
-    validSubmissions.push({
-     number: issue.number,
-     title: issue.title,
-     url: issue.html_url,
-     entries
-    });
-   } else {
-    invalid++;
-   }
-  }
-  renderSubmissionList();
+  openIssues = issues.map(issue => {
+   const parsed = parseIssueBody(issue.body, issue.title);
+   return {
+    number: issue.number,
+    title: issue.title,
+    url: issue.html_url,
+    entries: parsed.entries,
+    format: parsed.format
+   };
+  });
+  const importable = openIssues.filter(issue => issue.entries.length > 0);
+  const unsupported = openIssues.length - importable.length;
+  renderIssueList();
   document.getElementById("issue-summary").textContent =
-   issues.length + " open issue(s) fetched. " +
-   validSubmissions.length + " issue(s) contain valid tree JSON (" +
-   validSubmissions.reduce((sum, item) => sum + item.entries.length, 0) +
-   " tree entries). " + invalid + " other issue(s) were ignored.";
+   "Found " + issues.length + " open issue(s). " + importable.length +
+   " can be imported (" + importable.reduce((sum, issue) => sum + issue.entries.length, 0) +
+   " tree entries). " + unsupported + " are shown but cannot be imported.";
   document.getElementById("submission-section").hidden = false;
-  status.textContent = "Fetch complete. Select the submissions to include.";
+  status.textContent = "Select the issues to include, then build trees.json.";
  } catch (error) {
-  status.textContent = "Could not fetch submissions: " + error.message;
+  status.textContent = "Could not fetch issues: " + error.message;
  } finally {
   button.disabled = false;
  }
@@ -221,11 +298,12 @@ async function fetchSubmissions() {
 
 function buildMergedJson() {
  const selected = [...document.querySelectorAll("#submission-list input[type=checkbox]:checked")]
-  .map(checkbox => validSubmissions[Number(checkbox.dataset.index)]);
+  .map(checkbox => openIssues[Number(checkbox.dataset.index)])
+  .filter(issue => issue && issue.entries.length);
  const trees = currentCatalog.map(entry => ({ ...entry }));
  let added = 0, merged = 0;
- for (const submission of selected) {
-  for (const incoming of submission.entries) {
+ for (const issue of selected) {
+  for (const incoming of issue.entries) {
    const key = entryKey(incoming);
    const index = trees.findIndex(existing => entryKey(existing) === key);
    if (index === -1) {
@@ -240,11 +318,11 @@ function buildMergedJson() {
  mergedText = JSON.stringify({ trees }, null, 2);
  document.getElementById("json-output").value = mergedText;
  document.getElementById("merge-summary").textContent =
-  "Started with " + currentCatalog.length + " existing tree(s). Added " + added +
-  " new tree(s) and merged " + merged + " submission(s) into repositories already listed. " +
-  (selected.length ? "Included " + selected.length + " issue(s)." : "No submissions selected.");
+  "Kept " + currentCatalog.length + " existing tree(s), added " + added +
+  " new tree(s), and merged " + merged + " submission(s) into existing repositories. " +
+  "Included " + selected.length + " selected issue(s).";
  document.getElementById("result-section").hidden = false;
- document.getElementById("status").textContent = "Merged JSON is ready. Review it before committing.";
+ document.getElementById("status").textContent = "JSON is ready. Review it before committing.";
 }
 
 async function copyJson() {
@@ -257,7 +335,7 @@ async function copyJson() {
   output.focus();
   output.select();
   document.execCommand("copy");
-  document.getElementById("status").textContent = "Copy attempted. Check that the JSON is on your clipboard.";
+  document.getElementById("status").textContent = "Copy attempted. Check your clipboard.";
  }
 }
 
