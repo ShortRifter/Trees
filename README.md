@@ -4,10 +4,10 @@ A GitHub Pages catalog for Android ROM device trees and TWRP recovery device tre
 
 ## Catalog sections
 
-- **Android device trees:** device and codename, device tree repository and branch, build target, kernel and vendor sources, features, known issues, maintainer, and verification date.
+- **Android device trees:** device and codename, supported Android versions, device tree repository and branch, kernel and vendor sources, features, known issues, maintainer, and verification date.
 - **TWRP device trees:** device and codename, TWRP manifest branch, device tree and kernel sources, recovery partition, decryption status, ADB/MTP/OTG status, known issues, maintainer, and test date.
 
-Android / ROM submissions use the device tree branch to identify the source revision; there is no separate Android / ROM base field. The forms do not ask for supported model numbers or a general partition / slot layout.
+Android / ROM submissions include the Android versions that the tree supports. The device tree branch identifies the source revision; it is separate from the supported Android versions field. The forms do not ask for supported model numbers or a general partition / slot layout.
 
 No device entries are pre-populated. Add only repositories and compatibility information that have been checked.
 
