@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Community index of Android device trees and TWRP recovery trees.">
 <title>Android Device Tree Index</title>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </head>
 <body>
 <header>
@@ -39,7 +40,7 @@
 </section>
 <section id="submit">
 <h2>Add a device tree</h2>
-<p>Fill this in to create a pre-filled GitHub submission. Submissions are reviewed before appearing in the public catalog. You do not need to edit HTML.</p>
+<p>Submit a tree without signing in to GitHub. A pull request is created automatically and must be reviewed before appearing in the catalog.</p>
 <form id="tree-form">
 <p><label>Tree type<br><select name="type" required><option value="Android">Android / ROM tree</option><option value="TWRP">TWRP recovery tree</option></select></label></p>
 <p><label>Device name<br><input name="device" required placeholder="Galaxy A20s"></label></p>
@@ -60,10 +61,11 @@
 <p><label>Features and known issues<br><textarea name="notes" rows="4" cols="60" placeholder="Working features, decryption, ADB/MTP/OTG, bugs, tested versions…"></textarea></label></p>
 <p><label>Maintainer name or GitHub username<br><input name="maintainer" placeholder="@username"></label></p>
 <p><label>Last tested date<br><input name="tested" type="date"></label></p>
-<p><button type="submit">Continue to GitHub submission</button></p>
+<p><div class="cf-turnstile" data-sitekey="YOUR_TURNSTILE_SITE_KEY"></div></p>
+<p><button type="submit">Submit tree and create pull request</button></p>
 <p id="form-status" role="status" aria-live="polite"></p>
 </form>
-<p><strong>How entries get published:</strong> submit the issue, then a maintainer verifies the repository and adds the approved entry to <a href="https://github.com/ShortRifter/Trees/blob/main/trees.json">trees.json</a>. The page updates automatically from that file.</p>
+<p><strong>How entries get published:</strong> the form opens a pull request containing your proposed catalog entry. A maintainer reviews and merges it; the catalog then updates from <a href="https://github.com/ShortRifter/Trees/blob/main/trees.json">trees.json</a>.</p>
 </section>
 <section id="listing-info">
 <h2>Listing notes</h2>
@@ -148,22 +150,64 @@ async function loadCatalog() {
     console.error(error);
   }
 }
-document.getElementById("tree-form").addEventListener("submit", event => {
+const SUBMISSION_API = "https://YOUR-WORKER.workers.dev";
+document.getElementById("tree-form").addEventListener("submit", async event => {
   event.preventDefault();
-  const form = new FormData(event.currentTarget);
-  const type = form.get("type");
-  const labels = type === "TWRP" ? "tree-submission,twrp" : "tree-submission,android";
-  const title = "[" + type + "] " + form.get("device") + " (" + form.get("codename") + ")";
-  const lines = ["Please review this device tree submission.","",...catalogFields[type].map(key => {
-    const labels = {device:"Device",codename:"Codename",models:"Supported models",android_base:"Android / ROM base",twrp_branch:"TWRP manifest branch",tree_branch:"Tree branch",kernel:"Kernel source / branch",vendor:"Vendor source / base",recovery_partition:"Recovery partition",layout:"Partition / slot layout",decryption:"Data decryption",adb_mtp_otg:"ADB / MTP / USB OTG",maintainer:"Maintainer",tree_url:"Device tree URL"};
-    return (labels[key] || key) + ": " + (form.get(key) || "Not provided");
-  }),"","Build target: " + (form.get("build_target") || "Not provided"),"Kernel version: " + (form.get("kernel_version") || "Not provided"),"Last tested: " + (form.get("tested") || "Not provided"),"","I confirm that these details are accurate to the best of my knowledge."];
-  const url = new URL("https://github.com/ShortRifter/Trees/issues/new");
-  url.searchParams.set("title", title);
-  url.searchParams.set("body", lines.join("\n"));
-  url.searchParams.set("labels", labels);
-  document.getElementById("form-status").textContent = "Opening GitHub. Review the generated issue and submit it there.";
-  window.open(url.toString(), "_blank", "noopener");
+  const formElement = event.currentTarget;
+  const status = document.getElementById("form-status");
+  const form = new FormData(formElement);
+  const type = String(form.get("type") || "");
+  const entry = {
+    type,
+    device: String(form.get("device") || "").trim(),
+    codename: String(form.get("codename") || "").trim(),
+    models: String(form.get("models") || "").trim(),
+    tree_url: String(form.get("tree_url") || "").trim(),
+    tree_branch: String(form.get("tree_branch") || "").trim(),
+    android_base: String(form.get("android_base") || "").trim(),
+    twrp_branch: String(form.get("twrp_branch") || "").trim(),
+    build_target: String(form.get("build_target") || "").trim(),
+    kernel: String(form.get("kernel") || "").trim(),
+    kernel_version: String(form.get("kernel_version") || "").trim(),
+    vendor: String(form.get("vendor") || "").trim(),
+    recovery_partition: String(form.get("recovery_partition") || "").trim(),
+    decryption: String(form.get("decryption") || "").trim(),
+    adb_mtp_otg: String(form.get("adb_mtp_otg") || "").trim(),
+    layout: String(form.get("layout") || "").trim(),
+    notes: String(form.get("notes") || "").trim(),
+    maintainer: String(form.get("maintainer") || "").trim(),
+    tested: String(form.get("tested") || "").trim()
+  };
+  const turnstile = form.get("cf-turnstile-response");
+  if (!turnstile) {
+    status.textContent = "Please complete the anti-spam check.";
+    return;
+  }
+  const submit = formElement.querySelector('button[type="submit"]');
+  submit.disabled = true;
+  status.textContent = "Sending your submission and opening a pull request…";
+  try {
+    const response = await fetch(SUBMISSION_API, {
+      method: "POST",
+      headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({entry, turnstile})
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || "Submission failed.");
+    status.textContent = "Pull request created: " + result.url;
+    const link = document.createElement("a");
+    link.href = result.url;
+    link.textContent = "Open your pull request";
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    status.append(" ", link);
+    formElement.reset();
+    if (window.turnstile) window.turnstile.reset();
+  } catch (error) {
+    status.textContent = error.message || "Could not submit. Please try again later.";
+  } finally {
+    submit.disabled = false;
+  }
 });
 loadCatalog();
 </script>
