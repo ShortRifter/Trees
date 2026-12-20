@@ -7,7 +7,7 @@ A GitHub Pages catalog for Android ROM / AOSP device trees and TWRP recovery dev
 - **Android / AOSP trees:** device and codename, supported Android versions, one or more device tree repositories, supported branches, kernel and vendor sources, features, known issues, maintainer, and verification date.
 - **TWRP trees:** device and codename, one or more recovery tree repositories, TWRP manifest branches, device tree branches, kernel source, recovery partition, decryption, ADB/MTP/OTG, known issues, maintainer, and test date.
 
-Each repository is a separate object in the top-level `trees` array. A single submission can add multiple repository objects for the same device. Branch fields (`tree_branch` and `twrp_branch`) accept comma-separated names. An empty branch field means **all branches**.
+Each repository is a separate object in the top-level `trees` array. A single submission can add multiple repository objects for the same device. In the form, enter one branch per line. The site formats the list in the generated JSON. An empty branch field means **all branches**.
 
 Android submissions include supported Android versions separately from source branches. The device tree branch identifies the source revision; it is not the Android version field.
 
