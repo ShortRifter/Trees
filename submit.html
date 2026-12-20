@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Submit an Android or TWRP device tree for review.">
+<title>Submit a tree | Android Device Tree Index</title>
+</head>
+<body>
+<header><h1>Android Device Tree Index</h1><nav><a href="index.html">Home</a> | <a href="android.html">Android trees</a> | <a href="twrp.html">TWRP trees</a> | <a href="submit.html">Submit a tree</a></nav></header>
+<main>
+
+<section><h2>Submit a device tree</h2><p>Fill in the details below. The form prepares a GitHub issue; sign in or create a free GitHub account to submit it. A maintainer reviews submissions before adding them to the catalog.</p>
+<form id="tree-form">
+<p><label>Tree type<br><select name="type" required><option value="Android">Android / ROM tree</option><option value="TWRP">TWRP recovery tree</option></select></label></p>
+<p><label>Device name<br><input name="device" required placeholder="Galaxy A20s"></label></p><p><label>Codename<br><input name="codename" required placeholder="a20s"></label></p>
+<p><label>Supported model numbers<br><input name="models" placeholder="SM-A207F, SM-A207M"></label></p><p><label>Device tree repository URL<br><input name="tree_url" type="url" required placeholder="https://github.com/owner/device_tree"></label></p>
+<p><label>Device tree branch<br><input name="tree_branch" placeholder="lineage-22.2"></label></p><p><label>Android / ROM base (Android trees)<br><input name="android_base" placeholder="Android 16 / LineageOS 23"></label></p>
+<p><label>TWRP manifest branch (TWRP trees)<br><input name="twrp_branch" placeholder="twrp-12.1"></label></p><p><label>Build target<br><input name="build_target" placeholder="lineage_a20s-userdebug / twrp_a20s-eng"></label></p>
+<p><label>Kernel repository and branch<br><input name="kernel" placeholder="https://github.com/owner/kernel (branch)"></label></p><p><label>Kernel version<br><input name="kernel_version" placeholder="5.4"></label></p>
+<p><label>Vendor repository and base (Android trees)<br><input name="vendor" placeholder="URL, branch, Android/VNDK base"></label></p><p><label>Recovery partition (TWRP trees)<br><input name="recovery_partition" placeholder="recovery / boot / vendor_boot"></label></p>
+<p><label>Data decryption (TWRP trees)<br><input name="decryption" placeholder="Tested Android versions, or not working"></label></p><p><label>ADB / MTP / USB OTG (TWRP trees)<br><input name="adb_mtp_otg" placeholder="ADB: yes; MTP: no; OTG: yes"></label></p>
+<p><label>Partition / slot layout<br><input name="layout" placeholder="A-only, dynamic partitions, super"></label></p><p><label>Features and known issues<br><textarea name="notes" rows="4" cols="60"></textarea></label></p>
+<p><label>Maintainer name or GitHub username<br><input name="maintainer" placeholder="@username"></label></p><p><label>Last tested date<br><input name="tested" type="date"></label></p>
+<p><button type="submit">Continue to GitHub to submit</button></p><p id="form-status" role="status" aria-live="polite"></p></form>
+<p>Approved entries are added to <a href="https://github.com/ShortRifter/Trees/blob/main/trees.json">trees.json</a>.</p></section>
+
+</main>
+<footer><hr><p>Community-maintained index. Verify compatibility before building or flashing.</p><p><a href="https://github.com/ShortRifter/Trees">ShortRifter/Trees on GitHub</a></p></footer>
+<script>
+
+document.getElementById("tree-form").addEventListener("submit",event=>{event.preventDefault();const f=new FormData(event.currentTarget),type=String(f.get("type")||"");const fields=["device","codename","models","tree_url","tree_branch","android_base","twrp_branch","build_target","kernel","kernel_version","vendor","recovery_partition","decryption","adb_mtp_otg","layout","notes","maintainer","tested"];const labels={device:"Device",codename:"Codename",models:"Supported models",tree_url:"Device tree repository",tree_branch:"Tree branch",android_base:"Android / ROM base",twrp_branch:"TWRP manifest branch",build_target:"Build target",kernel:"Kernel repository / branch",kernel_version:"Kernel version",vendor:"Vendor repository / base",recovery_partition:"Recovery partition",decryption:"Data decryption",adb_mtp_otg:"ADB / MTP / USB OTG",layout:"Partition / slot layout",notes:"Features and known issues",maintainer:"Maintainer",tested:"Last tested"};const body=["Please review this device tree submission.","","Tree type: "+type,...fields.map(k=>labels[k]+": "+(String(f.get(k)||"").trim()||"Not specified"))].join("\n");const title="["+type+"] "+String(f.get("device"))+" ("+String(f.get("codename"))+")";const params=new URLSearchParams({title,body,labels:"tree-submission,"+(type==="TWRP"?"twrp":"android")});document.getElementById("form-status").textContent="Opening GitHub. Sign in or create a GitHub account to submit this entry.";window.open("https://github.com/ShortRifter/Trees/issues/new?"+params.toString(),"_blank","noopener,noreferrer");});
+
+</script>
+</body>
+</html>
