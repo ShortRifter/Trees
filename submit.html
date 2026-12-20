@@ -21,6 +21,7 @@
 <p><label>Codename<br><input name="codename" required placeholder="a20s"></label></p>
 <p><label>Tree repository URL<br><input name="tree_url" type="url" required placeholder="https://github.com/owner/device_tree"></label></p>
 <p><label>Tree branch<br><input name="tree_branch" required placeholder="lineage-23.0"></label></p>
+<p><label>Android versions supported<br><input name="android_versions" required placeholder="Android 13, Android 14, Android 15"></label></p>
 
 <details>
 <summary>Build and sources (optional)</summary>
@@ -78,7 +79,7 @@ function submitAndroidTree(event) {
  const data = new FormData(form);
  const fields = [
   ["device","Device"],["codename","Codename"],["tree_url","Tree repository"],
-  ["tree_branch","Tree branch"],
+  ["tree_branch","Tree branch"],["android_versions","Android versions supported"],
   ["kernel","Kernel repository / branch"],["vendor","Vendor repository / branch"],
   ["notes","Features and known issues"],["maintainer","Maintainer"],["tested","Last tested"]
  ];
