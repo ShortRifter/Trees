@@ -23,9 +23,11 @@
 <p>ROM and Android bring-up trees. Entries should identify exact device variants and source revisions.</p>
 <table>
 <caption>Android device tree catalog</caption>
-<thead><tr><th>Device</th><th>Codename</th><th>Supported models</th><th>Android / ROM base</th><th>Tree branch</th><th>Kernel source / branch</th><th>Vendor source / base</th><th>Partition layout</th><th>Maintainer</th><th>Source</th></tr></thead>
-<tbody><tr><td colspan="10">No Android device trees have been added yet.</td></tr></tbody>
+<thead><tr><th>Device</th><th>Codename</th><th>Supported models</th><th>Android / ROM base</th><th>Tree branch</th><th>Kernel source / branch</th><th>Vendor source / base</th><th>Partition layout</th><th>Maintainer</th><th>Source</th><th>Actions</th></tr></thead>
+<tbody><tr><td colspan="11">No Android device trees have been added yet.</td></tr></tbody>
 </table>
+<p>Each populated row should include a <strong>Copy tree URL</strong> button that copies the device tree repository address, not the kernel or vendor URL.</p>
+<p>Each populated row should include a <strong>Copy tree URL</strong> button that copies the recovery device tree repository address.</p>
 <h3>Details to document</h3>
 <ul>
 <li>Manufacturer, marketed device name, codename, and exact model numbers.</li>
@@ -41,8 +43,8 @@
 <p>Recovery trees are listed separately from ROM trees. Record the actual recovery source baseline and tested recovery features.</p>
 <table>
 <caption>TWRP device tree catalog</caption>
-<thead><tr><th>Device</th><th>Codename</th><th>Supported models</th><th>TWRP manifest branch</th><th>Tree branch</th><th>Kernel source / branch</th><th>Recovery partition</th><th>Slots / dynamic partitions</th><th>Decryption</th><th>ADB / MTP / OTG</th><th>Maintainer</th><th>Source</th></tr></thead>
-<tbody><tr><td colspan="12">No TWRP device trees have been added yet.</td></tr></tbody>
+<thead><tr><th>Device</th><th>Codename</th><th>Supported models</th><th>TWRP manifest branch</th><th>Tree branch</th><th>Kernel source / branch</th><th>Recovery partition</th><th>Slots / dynamic partitions</th><th>Decryption</th><th>ADB / MTP / OTG</th><th>Maintainer</th><th>Source</th><th>Actions</th></tr></thead>
+<tbody><tr><td colspan="13">No TWRP device trees have been added yet.</td></tr></tbody>
 </table>
 <h3>Details to document</h3>
 <ul>
@@ -58,6 +60,7 @@
 </section>
 <section id="submission-format">
 <h2>Submission templates</h2>
+<p>When adding an entry, put the device tree repository URL in the action button. Example button markup: <code>&lt;button type="button" data-copy-tree-url="https://github.com/owner/device_tree"&gt;Copy tree URL&lt;/button&gt;</code>.</p>
 <h3>Android tree</h3>
 <pre><code>Type: Android
 Device:
@@ -107,5 +110,39 @@ Last tested (YYYY-MM-DD):</code></pre>
 </section>
 </main>
 <footer><hr><p>Community-maintained index. Read each tree's documentation and verify compatibility before building or flashing.</p><p><a href="https://github.com/ShortRifter/Trees">ShortRifter/Trees on GitHub</a></p></footer>
+<p id="copy-status" role="status" aria-live="polite"></p>
+<script>
+function copyTreeUrl(button) {
+  const url = button.dataset.copyTreeUrl;
+  if (!url) return;
+  const status = document.getElementById("copy-status");
+  const copied = () => { status.textContent = "Tree URL copied: " + url; };
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(url).then(copied).catch(() => fallbackCopy(url, status));
+  } else {
+    fallbackCopy(url, status);
+  }
+}
+function fallbackCopy(url, status) {
+  const field = document.createElement("textarea");
+  field.value = url;
+  field.setAttribute("readonly", "");
+  field.style.position = "absolute";
+  field.style.left = "-9999px";
+  document.body.appendChild(field);
+  field.select();
+  try {
+    document.execCommand("copy");
+    status.textContent = "Tree URL copied: " + url;
+  } catch (error) {
+    status.textContent = "Could not copy automatically. Tree URL: " + url;
+  }
+  field.remove();
+}
+document.addEventListener("click", event => {
+  const button = event.target.closest("button[data-copy-tree-url]");
+  if (button) copyTreeUrl(button);
+});
+</script>
 </body>
 </html>
