@@ -1,0 +1,71 @@
+name: Device tree submission
+description: Submit an Android device tree or TWRP recovery tree for the catalog.
+title: "[Tree] "
+labels: ["tree-submission"]
+body:
+  - type: dropdown
+    id: type
+    attributes:
+      label: Tree type
+      options:
+        - Android / ROM
+        - TWRP recovery
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device name
+      placeholder: Galaxy A20s
+    validations:
+      required: true
+  - type: input
+    id: codename
+    attributes:
+      label: Device codename
+    validations:
+      required: true
+  - type: input
+    id: models
+    attributes:
+      label: Supported model numbers
+  - type: input
+    id: tree_url
+    attributes:
+      label: Device tree repository URL
+      placeholder: https://github.com/owner/device_tree
+    validations:
+      required: true
+  - type: input
+    id: tree_branch
+    attributes:
+      label: Device tree branch
+  - type: input
+    id: android_base
+    attributes:
+      label: Android / ROM base (Android trees)
+  - type: input
+    id: twrp_branch
+    attributes:
+      label: TWRP manifest branch (TWRP trees)
+  - type: input
+    id: kernel
+    attributes:
+      label: Kernel repository and branch
+  - type: input
+    id: vendor
+    attributes:
+      label: Vendor repository and base
+  - type: textarea
+    id: details
+    attributes:
+      label: Build target, partition layout, features, known issues, maintainer, and last tested date
+    validations:
+      required: true
+  - type: checkboxes
+    id: confirmation
+    attributes:
+      label: Confirmation
+      options:
+        - label: I checked that the repository URL and device details are correct.
+          required: true
