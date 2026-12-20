@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Review open tree submissions and build trees.json.">
+<title>Review submissions | Android Device Tree Index</title>
+</head>
+<body>
+<header>
+<h1>Android Device Tree Index</h1>
+<nav><a href="index.html">Home</a> | <a href="android.html">Android trees</a> | <a href="twrp.html">TWRP trees</a> | <a href="submit.html">Submit a tree</a> | <a href="manage.html">Review submissions</a></nav>
+</header>
+<main>
+<h2>Review open submissions</h2>
+<p>Fetches open GitHub issues, finds submissions containing valid tree JSON, and merges them with the current catalog. Nothing is committed automatically.</p>
+<p><button type="button" id="fetch-issues">Fetch all open issues</button></p>
+<p id="status" role="status" aria-live="polite">Ready.</p>
+
+<section id="submission-section" hidden>
+<h3>Tree submissions found</h3>
+<p id="issue-summary"></p>
+<ul id="submission-list"></ul>
+<p><button type="button" id="build-json">Build merged trees.json</button></p>
+</section>
+
+<section id="result-section" hidden>
+<h3>Updated trees.json</h3>
+<p id="merge-summary"></p>
+<p><button type="button" id="copy-json">Copy JSON</button> <button type="button" id="download-json">Download trees.json</button></p>
+<p><label>Complete JSON file<br><textarea id="json-output" rows="24" cols="100" readonly></textarea></label></p>
+<p>Copy this entire file over <code>trees.json</code> and commit it. Existing entries are preserved.</p>
+</section>
+</main>
+<footer><hr><a href="https://github.com/ShortRifter/Trees">GitHub repository</a></footer>
+
+<script>
+const repoApi = "https://api.github.com/repos/ShortRifter/Trees";
+const catalogUrl = "https://raw.githubusercontent.com/ShortRifter/Trees/main/trees.json";
+let currentCatalog = [];
+let validSubmissions = [];
+let mergedText = "";
+
+function extractFirstJsonObject(text) {
+ const start = text.indexOf("{");
+ if (start < 0) return null;
+ let depth = 0, inString = false, escaped = false;
+ for (let i = start; i < text.length; i++) {
+  const ch = text[i];
+  if (inString) {
+   if (escaped) escaped = false;
+   else if (ch === "\\") escaped = true;
+   else if (ch === '"') inString = false;
+   continue;
+  }
+  if (ch === '"') inString = true;
+  else if (ch === "{") depth++;
+  else if (ch === "}" && --depth === 0) return text.slice(start, i + 1);
+ }
+ return null;
+}
+
+function parseIssueBody(body) {
+ const candidates = [String(body || "").trim()];
+ for (const match of String(body || "").matchAll(/```(?:json)?\s*([\s\S]*?)```/gi)) {
+  candidates.push(match[1].trim());
+ }
+ const extracted = extractFirstJsonObject(String(body || ""));
+ if (extracted) candidates.push(extracted);
+ for (const candidate of candidates) {
+  try {
+   const parsed = JSON.parse(candidate);
+   const entries = Array.isArray(parsed) ? parsed : Array.isArray(parsed.trees) ? parsed.trees : parsed.type ? [parsed] : [];
+   const valid = entries.filter(entry =>
+    entry && typeof entry === "object" &&
+    ["Android", "TWRP"].includes(entry.type) &&
+    String(entry.device || "").trim() &&
+    String(entry.codename || "").trim() &&
+    /^https?:\/\//i.test(String(entry.tree_url || "").trim())
+   );
+   if (valid.length) return valid;
+  } catch (_) {}
+ }
+ return [];
+}
+
+function normalizeUrl(value) {
+ try {
+  const url = new URL(String(value || "").trim());
+  url.hash = "";
+  url.search = "";
+  url.pathname = url.pathname.replace(/\.git$/i, "").replace(/\/+$/, "").toLowerCase();
+  return url.protocol.toLowerCase() + "//" + url.host.toLowerCase() + url.pathname;
+ } catch (_) {
+  return String(value || "").trim().toLowerCase().replace(/\.git$/i, "").replace(/\/+$/, "");
+ }
+}
+
+function entryKey(entry) {
+ return [entry.type, String(entry.codename || "").toLowerCase(), normalizeUrl(entry.tree_url)].join("|");
+}
+
+function splitList(value) {
+ return String(value || "").split(/[\n,;]+/).map(x => x.trim()).filter(Boolean);
+}
+
+function mergeBranchLists(current, incoming) {
+ const a = splitList(current), b = splitList(incoming);
+ if (!a.length || !b.length) return "";
+ return [...new Set([...a, ...b])].join(", ");
+}
+
+function mergeTextLists(current, incoming) {
+ const a = splitList(current), b = splitList(incoming);
+ return [...new Set([...a, ...b])].join(", ");
+}
+
+function mergeEntry(existing, incoming) {
+ const merged = { ...existing };
+ for (const [key, value] of Object.entries(incoming)) {
+  if (["tree_branch", "twrp_branch"].includes(key)) {
+   merged[key] = mergeBranchLists(existing[key], value);
+  } else if (key === "android_versions") {
+   merged[key] = mergeTextLists(existing[key], value);
+  } else if (key === "tree_branch_same_as_twrp") {
+   continue;
+  } else if ((merged[key] === undefined || merged[key] === null || merged[key] === "") && value !== "") {
+   merged[key] = value;
+  }
+ }
+ if (merged.type === "TWRP") {
+  merged.tree_branch_same_as_twrp = String(merged.tree_branch || "").trim() === String(merged.twrp_branch || "").trim();
+ }
+ return merged;
+}
+
+async function fetchAllOpenIssues() {
+ const all = [];
+ for (let page = 1; ; page++) {
+  const response = await fetch(repoApi + "/issues?state=open&per_page=100&page=" + page, {
+   headers: { "Accept": "application/vnd.github+json" },
+   cache: "no-store"
+  });
+  if (!response.ok) {
+   if (response.status === 403) throw new Error("GitHub rate limit reached. Try again later.");
+   throw new Error("GitHub returned HTTP " + response.status + " while loading issues.");
+  }
+  const pageItems = await response.json();
+  all.push(...pageItems.filter(item => !item.pull_request));
+  if (pageItems.length < 100) break;
+ }
+ return all;
+}
+
+function renderSubmissionList() {
+ const list = document.getElementById("submission-list");
+ list.replaceChildren();
+ validSubmissions.forEach((submission, index) => {
+  const li = document.createElement("li");
+  const label = document.createElement("label");
+  const checkbox = document.createElement("input");
+  checkbox.type = "checkbox";
+  checkbox.checked = true;
+  checkbox.dataset.index = String(index);
+  const link = document.createElement("a");
+  link.href = submission.url;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  link.textContent = "#" + submission.number + " — " + submission.title;
+  label.append(checkbox, " ", link, " (" + submission.entries.length + " tree(s))");
+  li.append(label);
+  list.append(li);
+ });
+}
+
+async function fetchSubmissions() {
+ const status = document.getElementById("status");
+ const button = document.getElementById("fetch-issues");
+ button.disabled = true;
+ status.textContent = "Fetching open issues and the current trees.json…";
+ document.getElementById("submission-section").hidden = true;
+ document.getElementById("result-section").hidden = true;
+ try {
+  const [issues, catalogResponse] = await Promise.all([
+   fetchAllOpenIssues(),
+   fetch(catalogUrl, { cache: "no-store" })
+  ]);
+  if (!catalogResponse.ok) throw new Error("Could not read the current trees.json (HTTP " + catalogResponse.status + ").");
+  const catalogData = await catalogResponse.json();
+  if (!catalogData || !Array.isArray(catalogData.trees)) throw new Error("The current trees.json does not contain a valid trees array.");
+  currentCatalog = catalogData.trees;
+  validSubmissions = [];
+  let invalid = 0;
+  for (const issue of issues) {
+   const entries = parseIssueBody(issue.body);
+   if (entries.length) {
+    validSubmissions.push({
+     number: issue.number,
+     title: issue.title,
+     url: issue.html_url,
+     entries
+    });
+   } else {
+    invalid++;
+   }
+  }
+  renderSubmissionList();
+  document.getElementById("issue-summary").textContent =
+   issues.length + " open issue(s) fetched. " +
+   validSubmissions.length + " issue(s) contain valid tree JSON (" +
+   validSubmissions.reduce((sum, item) => sum + item.entries.length, 0) +
+   " tree entries). " + invalid + " other issue(s) were ignored.";
+  document.getElementById("submission-section").hidden = false;
+  status.textContent = "Fetch complete. Select the submissions to include.";
+ } catch (error) {
+  status.textContent = "Could not fetch submissions: " + error.message;
+ } finally {
+  button.disabled = false;
+ }
+}
+
+function buildMergedJson() {
+ const selected = [...document.querySelectorAll("#submission-list input[type=checkbox]:checked")]
+  .map(checkbox => validSubmissions[Number(checkbox.dataset.index)]);
+ const trees = currentCatalog.map(entry => ({ ...entry }));
+ let added = 0, merged = 0;
+ for (const submission of selected) {
+  for (const incoming of submission.entries) {
+   const key = entryKey(incoming);
+   const index = trees.findIndex(existing => entryKey(existing) === key);
+   if (index === -1) {
+    trees.push({ ...incoming });
+    added++;
+   } else {
+    trees[index] = mergeEntry(trees[index], incoming);
+    merged++;
+   }
+  }
+ }
+ mergedText = JSON.stringify({ trees }, null, 2);
+ document.getElementById("json-output").value = mergedText;
+ document.getElementById("merge-summary").textContent =
+  "Started with " + currentCatalog.length + " existing tree(s). Added " + added +
+  " new tree(s) and merged " + merged + " submission(s) into repositories already listed. " +
+  (selected.length ? "Included " + selected.length + " issue(s)." : "No submissions selected.");
+ document.getElementById("result-section").hidden = false;
+ document.getElementById("status").textContent = "Merged JSON is ready. Review it before committing.";
+}
+
+async function copyJson() {
+ if (!mergedText) return;
+ try {
+  await navigator.clipboard.writeText(mergedText);
+  document.getElementById("status").textContent = "Copied the complete trees.json.";
+ } catch (_) {
+  const output = document.getElementById("json-output");
+  output.focus();
+  output.select();
+  document.execCommand("copy");
+  document.getElementById("status").textContent = "Copy attempted. Check that the JSON is on your clipboard.";
+ }
+}
+
+function downloadJson() {
+ if (!mergedText) return;
+ const blob = new Blob([mergedText], { type: "application/json" });
+ const url = URL.createObjectURL(blob);
+ const link = document.createElement("a");
+ link.href = url;
+ link.download = "trees.json";
+ link.click();
+ URL.revokeObjectURL(url);
+}
+
+document.getElementById("fetch-issues").addEventListener("click", fetchSubmissions);
+document.getElementById("build-json").addEventListener("click", buildMergedJson);
+document.getElementById("copy-json").addEventListener("click", copyJson);
+document.getElementById("download-json").addEventListener("click", downloadJson);
+</script>
+</body>
+</html>
