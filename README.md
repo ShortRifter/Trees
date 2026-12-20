@@ -49,3 +49,8 @@ Expected URL: https://shortrifter.github.io/Trees/
 ## Contributing
 
 Use the separate Android / AOSP / ROM or TWRP form on the website. Add another repository row for each separate tree repository. Each form creates a prefilled GitHub issue for maintainer review; submitters need a GitHub account. Copy the generated complete JSON into `trees.json`, combining it with existing entries instead of deleting entries already in the catalog.
+
+
+## Reviewing submissions
+
+Open [Review submissions](https://shortrifter.github.io/Trees/manage.html) to fetch all open issues, identify valid tree JSON, and merge selected submissions with the current catalog. The tool preserves existing entries, merges new branch names into matching repositories, and lets the maintainer copy or download a complete `trees.json`. It does not commit changes or close issues automatically.
