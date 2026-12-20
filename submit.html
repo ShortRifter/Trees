@@ -40,13 +40,6 @@
 
 <details>
 <summary>TWRP recovery tree</summary>
-<section>
-<h3>Paste an existing TWRP issue</h3>
-<p>Copy the issue details and paste them here. The fields below will be filled in automatically.</p>
-<p><label>Issue text<br><textarea id="twrp-paste" rows="12" cols="70" placeholder="Device: Galaxy A20s&#10;Codename: a20s&#10;Tree repository: https://github.com/..."></textarea></label></p>
-<p><button type="button" id="parse-twrp-paste">Fill TWRP form</button></p>
-<p id="twrp-paste-status" role="status" aria-live="polite"></p>
-</section>
 <form id="twrp-form">
 <p><label>Device name<br><input name="device" required placeholder="Galaxy A20s"></label></p>
 <p><label>Codename<br><input name="codename" required placeholder="a20s"></label></p>
@@ -88,59 +81,15 @@ function submitAndroidTree(event) {
   ["kernel","Kernel repository / branch"],["vendor","Vendor repository / branch"],
   ["notes","Features and known issues"],["maintainer","Maintainer"],["tested","Last tested"]
  ];
- const body = ["Android / ROM tree submission","",
-  ...fields.map(([key,label]) => label + ": " + (String(data.get(key) || "").trim() || "Not specified"))
- ].join("\n");
+ const entry = {
+  type: "Android",
+  ...Object.fromEntries(fields.map(([key]) => [key, String(data.get(key) || "").trim()]))
+ };
+ const body = JSON.stringify(entry, null, 2);
  const title = "[Android] " + data.get("device") + " (" + data.get("codename") + ")";
  const params = new URLSearchParams({title, body, labels:"tree-submission,android"});
  document.getElementById("android-status").textContent = "Opening GitHub. Sign in to submit.";
  window.open("https://github.com/ShortRifter/Trees/issues/new?" + params.toString(), "_blank", "noopener,noreferrer");
-}
-
-function parseTwrpIssue() {
- const raw = document.getElementById("twrp-paste").value;
- const form = document.getElementById("twrp-form");
- const status = document.getElementById("twrp-paste-status");
- const aliases = {
-  "device":"device",
-  "codename":"codename",
-  "tree repository":"tree_url",
-  "twrp manifest branch":"twrp_branch",
-  "tree branch":"tree_branch",
-  "kernel repository / branch":"kernel",
-  "recovery partition":"recovery_partition",
-  "data decryption":"decryption",
-  "adb / mtp / usb otg":"adb_mtp_otg",
-  "features and known issues":"notes",
-  "maintainer":"maintainer",
-  "last tested":"tested"
- };
- const parsed = {};
- raw.split(/\r?\n/).forEach(line => {
-  const clean = line.trim().replace(/\\+$/, "").trim();
-  const splitAt = clean.indexOf(":");
-  if (splitAt < 0) return;
-  const key = clean.slice(0, splitAt).trim().toLowerCase();
-  let value = clean.slice(splitAt + 1).trim();
-  if (/^not specified$/i.test(value)) value = "";
-  if (key === "tree repository") {
-   const markdown = value.match(/\]\((https?:\/\/[^)]+)\)/);
-   if (markdown) value = markdown[1];
-   else value = value.replace(/^\[|\]$/g, "");
-  }
-  if (aliases[key]) parsed[aliases[key]] = value;
- });
- let filled = 0;
- Object.entries(parsed).forEach(([name, value]) => {
-  const field = form.elements.namedItem(name);
-  if (field) {
-   field.value = value;
-   if (value) filled++;
-  }
- });
- status.textContent = filled
-  ? "Filled " + filled + " field(s). Review them, then submit the TWRP tree."
-  : "No matching fields found. Paste the issue details in the Device: field format.";
 }
 
 function submitTwrpTree(event) {
@@ -155,9 +104,11 @@ function submitTwrpTree(event) {
   ["adb_mtp_otg","ADB / MTP / USB OTG"],["notes","Features and known issues"],
   ["maintainer","Maintainer"],["tested","Last tested"]
  ];
- const body = ["TWRP recovery tree submission","",
-  ...fields.map(([key,label]) => label + ": " + (String(data.get(key) || "").trim() || "Not specified"))
- ].join("\n");
+ const entry = {
+  type: "TWRP",
+  ...Object.fromEntries(fields.map(([key]) => [key, String(data.get(key) || "").trim()]))
+ };
+ const body = JSON.stringify(entry, null, 2);
  const title = "[TWRP] " + data.get("device") + " (" + data.get("codename") + ")";
  const params = new URLSearchParams({title, body, labels:"tree-submission,twrp"});
  document.getElementById("twrp-status").textContent = "Opening GitHub. Sign in to submit.";
@@ -166,7 +117,6 @@ function submitTwrpTree(event) {
 
 document.getElementById("android-form").addEventListener("submit", submitAndroidTree);
 document.getElementById("twrp-form").addEventListener("submit", submitTwrpTree);
-document.getElementById("parse-twrp-paste").addEventListener("click", parseTwrpIssue);
 </script>
 </body>
 </html>
