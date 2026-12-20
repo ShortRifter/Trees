@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A community index of Android device trees and TWRP recovery device trees.">
+  <title>Android Device Tree Index</title>
+</head>
+<body>
+  <header>
+    <h1>Android Device Tree Index</h1>
+    <p>A catalog of Android device trees and recovery trees, with build and device compatibility details.</p>
+    <nav aria-label="Main navigation">
+      <a href="#android-trees">Android device trees</a> |
+      <a href="#twrp-trees">TWRP device trees</a> |
+      <a href="#submit">Submit a tree</a>
+    </nav>
+  </header>
+
+  <main>
+    <section aria-labelledby="about">
+      <h2 id="about">About this index</h2>
+      <p>This page is intended to help developers find the correct source tree for a device and understand what it supports before building. Entries should link directly to the source repository and identify the exact device, branch, and Android or recovery base.</p>
+      <p><strong>Listing policy:</strong> only verified repository information should be listed. An empty catalog means no trees have been submitted yet; it does not mean that no device trees exist.</p>
+    </section>
+
+    <section id="android-trees" aria-labelledby="android-heading">
+      <h2 id="android-heading">Android device trees</h2>
+      <p>ROM and Android bring-up device trees. Include the device configuration, compatible models, Android base, kernel and vendor sources, and important hardware or partition notes.</p>
+      <table>
+        <caption>Android device tree catalog</caption>
+        <thead>
+          <tr>
+            <th scope="col">Device</th>
+            <th scope="col">Codename</th>
+            <th scope="col">Models</th>
+            <th scope="col">Android base</th>
+            <th scope="col">Tree branch</th>
+            <th scope="col">Kernel</th>
+            <th scope="col">Vendor</th>
+            <th scope="col">Maintainer</th>
+            <th scope="col">Source</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td colspan="9">No Android device trees have been added yet.</td></tr>
+        </tbody>
+      </table>
+      <h3>Recommended details for each entry</h3>
+      <ul>
+        <li>Manufacturer, marketed device name, codename, and exact supported model numbers.</li>
+        <li>Android version and ROM branch the tree targets; note whether it is an official or community port.</li>
+        <li>Device tree repository URL, default/build branch, and relevant manifest or lunch target.</li>
+        <li>Kernel repository and branch, kernel version, and whether the kernel is prebuilt or built from source.</li>
+        <li>Vendor repository or source, firmware requirements, and vendor Android/VNDK generation where known.</li>
+        <li>Partition layout (A/B, A-only, dynamic partitions, recovery-as-boot, and relevant partition sizes if known).</li>
+        <li>Working and not-working hardware features, known bugs, build instructions, and last verified build date.</li>
+      </ul>
+    </section>
+
+    <section id="twrp-trees" aria-labelledby="twrp-heading">
+      <h2 id="twrp-heading">TWRP device trees</h2>
+      <p>Team Win Recovery Project device trees. Recovery trees are listed separately because their manifest base, recovery configuration, and compatibility requirements can differ from Android ROM trees.</p>
+      <table>
+        <caption>TWRP device tree catalog</caption>
+        <thead>
+          <tr>
+            <th scope="col">Device</th>
+            <th scope="col">Codename</th>
+            <th scope="col">Models</th>
+            <th scope="col">TWRP manifest</th>
+            <th scope="col">Tree branch</th>
+            <th scope="col">Kernel source</th>
+            <th scope="col">Recovery partition</th>
+            <th scope="col">Encryption</th>
+            <th scope="col">Maintainer</th>
+            <th scope="col">Source</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td colspan="10">No TWRP device trees have been added yet.</td></tr>
+        </tbody>
+      </table>
+      <h3>Recommended recovery details</h3>
+      <ul>
+        <li>Exact model numbers and device codename; identify regional or carrier variants that are not supported.</li>
+        <li>TWRP manifest branch or Android base, device tree branch, and build target.</li>
+        <li>Kernel source, branch, kernel version, prebuilt status, and required firmware.</li>
+        <li>Recovery partition arrangement: dedicated recovery, recovery-as-boot, boot, vendor_boot, or init_boot.</li>
+        <li>Slot layout, dynamic partitions, super partition handling, and whether the device is A-only or A/B.</li>
+        <li>Data decryption support and tested Android versions; do not claim decryption works unless tested.</li>
+        <li>ADB, MTP, USB OTG, external storage, touch, brightness, and backup/restore status.</li>
+        <li>Known issues, installation instructions, build instructions, and last tested date.</li>
+      </ul>
+      <p><strong>Manifest note:</strong> the TWRP manifest branch is the recovery source baseline, not necessarily the Android version installed on the phone. Record the actual branch used instead of guessing from the device's current OS version.</p>
+    </section>
+
+    <section id="submission-format" aria-labelledby="format-heading">
+      <h2 id="format-heading">Submission format</h2>
+      <p>Use this information when opening a submission issue or pull request. Keep Android and TWRP entries separate, even when they share a device codename.</p>
+      <h3>Android tree submission</h3>
+      <pre><code>Type: Android
+Device:
+Codename:
+Supported models:
+Device tree URL:
+Tree branch:
+Android / ROM base:
+Build target:
+Kernel URL and branch:
+Kernel version:
+Vendor URL and branch:
+Vendor / VNDK base:
+Partition layout:
+Working features:
+Known issues:
+Build instructions:
+Maintainer:
+Last verified (YYYY-MM-DD):</code></pre>
+      <h3>TWRP tree submission</h3>
+      <pre><code>Type: TWRP
+Device:
+Codename:
+Supported models:
+Device tree URL:
+Tree branch:
+TWRP manifest branch:
+Build target:
+Kernel URL and branch:
+Kernel version:
+Recovery partition:
+Slot layout:
+Dynamic partitions:
+Data decryption:
+ADB:
+MTP:
+USB OTG:
+Known issues:
+Build instructions:
+Maintainer:
+Last tested (YYYY-MM-DD):</code></pre>
+    </section>
+
+    <section id="submit" aria-labelledby="submit-heading">
+      <h2 id="submit-heading">Submit a device tree</h2>
+      <p>To add or correct an entry, open an issue or pull request in the repository. Include the source URL and the exact branch. Please provide evidence for compatibility and recovery feature claims.</p>
+      <ul>
+        <li><a href="https://github.com/ShortRifter/Trees/issues/new">Open a submission issue</a></li>
+        <li><a href="https://github.com/ShortRifter/Trees">Browse the source repository</a></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    <hr>
+    <p>Community-maintained index. Always read the device tree's own documentation and verify compatibility before building or flashing.</p>
+    <p><a href="https://github.com/ShortRifter/Trees">ShortRifter/Trees on GitHub</a></p>
+  </footer>
+</body>
+</html>
