@@ -12,78 +12,70 @@
 </header>
 <main>
 <h2>Submit a device tree</h2>
-<p>Choose the type of tree. Add one or more repositories; each repository becomes its own entry in the generated JSON. Separate multiple branches with commas. Leave the branch field blank to mean all branches.</p>
+<p>Choose Android / AOSP or TWRP, enter the device details, then paste the tree repository link. Use “Add another repository” only when you have more than one. Branches are optional: leave them blank to include all branches.</p>
 
 <details>
-<summary>Android / AOSP / ROM trees</summary>
+<summary>Android / AOSP / ROM</summary>
 <form id="android-form">
 <p><label>Device name<br><input name="device" required placeholder="Galaxy A20s"></label></p>
 <p><label>Codename<br><input name="codename" required placeholder="a20s"></label></p>
 
-<h3>Tree repositories</h3>
+<h3>Repositories</h3>
 <div id="android-tree-rows">
-<div class="android-tree-row">
-<p><label>Tree repository URL<br><input class="tree-url" type="url" required placeholder="https://github.com/owner/device_tree"></label></p>
-<p><label>Tree branches (comma-separated)<br><input class="tree-branches" placeholder="lineage-23.0, lineage-22.2"></label></p>
-<button type="button" class="remove-android-tree">Remove this tree</button>
-<hr>
+<fieldset class="android-tree-row">
+<legend>Repository 1</legend>
+<p><label>GitHub tree URL<br><input class="tree-url" type="url" required placeholder="https://github.com/owner/device_tree"></label></p>
+<p><label>Branches (optional)<br><textarea class="tree-branches" rows="2" cols="40" placeholder="One branch per line"></textarea></label></p>
+<button type="button" class="remove-android-tree" hidden>Remove repository</button>
+</fieldset>
 </div>
-</div>
-<p><button type="button" id="add-android-tree">Add another tree</button></p>
-<p><label>Android versions supported<br><input name="android_versions" required placeholder="Android 13, Android 14, Android 15"></label></p>
+<p><button type="button" id="add-android-tree">Add another repository</button></p>
+<p><label>Android versions supported<br><input name="android_versions" required placeholder="e.g. 15, 16, 17"></label></p>
 
 <details>
-<summary>Build and sources (optional)</summary>
+<summary>More details (optional)</summary>
 <p><label>Kernel repository and branch<br><input name="kernel" placeholder="https://github.com/owner/kernel (branch)"></label></p>
 <p><label>Vendor repository and branch<br><input name="vendor" placeholder="https://github.com/owner/vendor (branch)"></label></p>
-</details>
-<details>
-<summary>Additional information (optional)</summary>
 <p><label>Features and known issues<br><textarea name="notes" rows="3" cols="50"></textarea></label></p>
 <p><label>Maintainer<br><input name="maintainer" placeholder="GitHub username"></label></p>
 <p><label>Last tested<br><input name="tested" type="date"></label></p>
 </details>
-<p><button type="submit">Submit Android trees</button></p>
+<p><button type="submit">Create Android submission</button></p>
 <p id="android-status" role="status" aria-live="polite"></p>
 </form>
 </details>
 
 <details>
-<summary>TWRP recovery trees</summary>
+<summary>TWRP recovery</summary>
 <form id="twrp-form">
 <p><label>Device name<br><input name="device" required placeholder="Galaxy A20s"></label></p>
 <p><label>Codename<br><input name="codename" required placeholder="a20s"></label></p>
 
-<h3>Tree repositories</h3>
+<h3>Repositories</h3>
 <div id="twrp-tree-rows">
-<div class="twrp-tree-row">
-<p><label>Tree repository URL<br><input class="tree-url" type="url" required placeholder="https://github.com/owner/device_tree"></label></p>
-<p><label>TWRP manifest branches (comma-separated)<br><input class="twrp-branches" placeholder="twrp-12.1, twrp-11"></label></p>
-<p class="tree-branch-field" hidden><label>Device tree branches (comma-separated)<br><input class="tree-branches" placeholder="android-12.1, android-11"></label></p>
-<button type="button" class="remove-twrp-tree">Remove this tree</button>
-<hr>
+<fieldset class="twrp-tree-row">
+<legend>Repository 1</legend>
+<p><label>GitHub tree URL<br><input class="tree-url" type="url" required placeholder="https://github.com/owner/device_tree"></label></p>
+<p><label>TWRP manifest branches (optional)<br><textarea class="twrp-branches" rows="2" cols="40" placeholder="One branch per line"></textarea></label></p>
+<p class="tree-branch-field" hidden><label>Device tree branches (optional)<br><textarea class="tree-branches" rows="2" cols="40" placeholder="One branch per line"></textarea></label></p>
+<button type="button" class="remove-twrp-tree" hidden>Remove repository</button>
+</fieldset>
 </div>
-</div>
-<p><button type="button" id="add-twrp-tree">Add another tree</button></p>
-<p><label><input type="checkbox" name="tree_branch_same_as_twrp" checked> Device tree branch name same as TWRP's</label></p>
+<p><button type="button" id="add-twrp-tree">Add another repository</button></p>
+<p><label><input type="checkbox" name="tree_branch_same_as_twrp" checked> Device tree uses the same branch names</label></p>
+<p><small>When checked, the device tree branches follow the TWRP manifest branches. Leave either branch list blank to include all branches.</small></p>
 
 <details>
-<summary>Build and recovery (optional)</summary>
+<summary>More details (optional)</summary>
 <p><label>Kernel repository and branch<br><input name="kernel" placeholder="https://github.com/owner/kernel (branch)"></label></p>
 <p><label>Recovery partition<br><input name="recovery_partition" placeholder="recovery / boot / vendor_boot"></label></p>
-</details>
-<details>
-<summary>Recovery features (optional)</summary>
 <p><label>Data decryption<br><input name="decryption" placeholder="Working / not working; Android versions tested"></label></p>
 <p><label>ADB / MTP / USB OTG<br><input name="adb_mtp_otg" placeholder="ADB: yes; MTP: no; OTG: yes"></label></p>
-</details>
-<details>
-<summary>Additional information (optional)</summary>
 <p><label>Features and known issues<br><textarea name="notes" rows="3" cols="50"></textarea></label></p>
 <p><label>Maintainer<br><input name="maintainer" placeholder="GitHub username"></label></p>
 <p><label>Last tested<br><input name="tested" type="date"></label></p>
 </details>
-<p><button type="submit">Submit TWRP trees</button></p>
+<p><button type="submit">Create TWRP submission</button></p>
 <p id="twrp-status" role="status" aria-live="polite"></p>
 </form>
 </details>
@@ -91,6 +83,18 @@
 <footer><hr><a href="https://github.com/ShortRifter/Trees">GitHub repository</a></footer>
 
 <script>
+function normalizeBranches(value) {
+ return String(value || "").split(/[\n,]+/).map(branch => branch.trim()).filter(Boolean).join(", ");
+}
+
+function updateRepositoryRows(containerId, rowSelector, removeClass) {
+ const rows = [...document.querySelectorAll("#" + containerId + " " + rowSelector)];
+ rows.forEach((row, index) => {
+  row.querySelector("legend").textContent = "Repository " + (index + 1);
+  row.querySelector("." + removeClass).hidden = rows.length === 1;
+ });
+}
+
 function submitAndroidTree(event) {
  event.preventDefault();
  const form = document.getElementById("android-form");
@@ -109,7 +113,7 @@ function submitAndroidTree(event) {
  const trees = [...document.querySelectorAll("#android-tree-rows .android-tree-row")].map(row => ({
   ...shared,
   tree_url: row.querySelector(".tree-url").value.trim(),
-  tree_branch: row.querySelector(".tree-branches").value.trim()
+  tree_branch: normalizeBranches(row.querySelector(".tree-branches").value)
  }));
  const body = JSON.stringify({ trees }, null, 2);
  const title = "[Android] " + shared.device + " (" + shared.codename + ")";
@@ -136,12 +140,12 @@ function submitTwrpTree(event) {
   tested: String(data.get("tested") || "").trim()
  };
  const trees = [...document.querySelectorAll("#twrp-tree-rows .twrp-tree-row")].map(row => {
-  const twrpBranches = row.querySelector(".twrp-branches").value.trim();
+  const twrpBranches = normalizeBranches(row.querySelector(".twrp-branches").value);
   return {
    ...shared,
    tree_url: row.querySelector(".tree-url").value.trim(),
    twrp_branch: twrpBranches,
-   tree_branch: sameBranch ? twrpBranches : row.querySelector(".tree-branches").value.trim(),
+   tree_branch: sameBranch ? twrpBranches : normalizeBranches(row.querySelector(".tree-branches").value),
    tree_branch_same_as_twrp: sameBranch
   };
  });
@@ -154,25 +158,28 @@ function submitTwrpTree(event) {
 
 function addAndroidTreeRow() {
  const container = document.getElementById("android-tree-rows");
- const row = document.createElement("div");
+ const row = document.createElement("fieldset");
  row.className = "android-tree-row";
- row.innerHTML = '<p><label>Tree repository URL<br><input class="tree-url" type="url" required placeholder="https://github.com/owner/device_tree"></label></p><p><label>Tree branches (comma-separated)<br><input class="tree-branches" placeholder="lineage-23.0, lineage-22.2"></label></p><button type="button" class="remove-android-tree">Remove this tree</button><hr>';
+ row.innerHTML = '<legend>Repository</legend><p><label>GitHub tree URL<br><input class="tree-url" type="url" required placeholder="https://github.com/owner/device_tree"></label></p><p><label>Branches (optional)<br><textarea class="tree-branches" rows="2" cols="40" placeholder="One branch per line"></textarea></label></p><button type="button" class="remove-android-tree">Remove repository</button>';
  container.append(row);
+ updateRepositoryRows("android-tree-rows", ".android-tree-row", "remove-android-tree");
 }
+
 function addTwrpTreeRow() {
  const container = document.getElementById("twrp-tree-rows");
- const row = document.createElement("div");
+ const row = document.createElement("fieldset");
  row.className = "twrp-tree-row";
- row.innerHTML = '<p><label>Tree repository URL<br><input class="tree-url" type="url" required placeholder="https://github.com/owner/device_tree"></label></p><p><label>TWRP manifest branches (comma-separated)<br><input class="twrp-branches" placeholder="twrp-12.1, twrp-11"></label></p><p class="tree-branch-field"><label>Device tree branches (comma-separated)<br><input class="tree-branches" placeholder="android-12.1, android-11"></label></p><button type="button" class="remove-twrp-tree">Remove this tree</button><hr>';
+ row.innerHTML = '<legend>Repository</legend><p><label>GitHub tree URL<br><input class="tree-url" type="url" required placeholder="https://github.com/owner/device_tree"></label></p><p><label>TWRP manifest branches (optional)<br><textarea class="twrp-branches" rows="2" cols="40" placeholder="One branch per line"></textarea></label></p><p class="tree-branch-field"><label>Device tree branches (optional)<br><textarea class="tree-branches" rows="2" cols="40" placeholder="One branch per line"></textarea></label></p><button type="button" class="remove-twrp-tree">Remove repository</button>';
  container.append(row);
+ updateRepositoryRows("twrp-tree-rows", ".twrp-tree-row", "remove-twrp-tree");
  syncTwrpTreeBranches();
 }
+
 function syncTwrpTreeBranches() {
- const form = document.getElementById("twrp-form");
- const same = form.elements.namedItem("tree_branch_same_as_twrp").checked;
+ const same = document.getElementById("twrp-form").elements.namedItem("tree_branch_same_as_twrp").checked;
  document.querySelectorAll("#twrp-tree-rows .twrp-tree-row").forEach(row => {
-  const branchInput = row.querySelector(".tree-branches");
-  if (same) branchInput.value = row.querySelector(".twrp-branches").value;
+  const treeInput = row.querySelector(".tree-branches");
+  if (same) treeInput.value = row.querySelector(".twrp-branches").value;
   row.querySelector(".tree-branch-field").hidden = same;
  });
 }
@@ -181,23 +188,24 @@ document.getElementById("add-android-tree").addEventListener("click", addAndroid
 document.getElementById("add-twrp-tree").addEventListener("click", addTwrpTreeRow);
 document.getElementById("android-tree-rows").addEventListener("click", event => {
  if (!event.target.classList.contains("remove-android-tree")) return;
- const rows = document.querySelectorAll("#android-tree-rows .android-tree-row");
- if (rows.length > 1) event.target.closest(".android-tree-row").remove();
+ event.target.closest(".android-tree-row").remove();
+ updateRepositoryRows("android-tree-rows", ".android-tree-row", "remove-android-tree");
 });
 document.getElementById("twrp-tree-rows").addEventListener("click", event => {
  if (!event.target.classList.contains("remove-twrp-tree")) return;
- const rows = document.querySelectorAll("#twrp-tree-rows .twrp-tree-row");
- if (rows.length > 1) event.target.closest(".twrp-tree-row").remove();
+ event.target.closest(".twrp-tree-row").remove();
+ updateRepositoryRows("twrp-tree-rows", ".twrp-tree-row", "remove-twrp-tree");
 });
-const twrpForm = document.getElementById("twrp-form");
-twrpForm.elements.namedItem("tree_branch_same_as_twrp").addEventListener("change", syncTwrpTreeBranches);
+document.getElementById("twrp-form").elements.namedItem("tree_branch_same_as_twrp").addEventListener("change", syncTwrpTreeBranches);
 document.getElementById("twrp-tree-rows").addEventListener("input", event => {
  if (event.target.classList.contains("twrp-branches")) syncTwrpTreeBranches();
 });
 
-syncTwrpTreeBranches();
 document.getElementById("android-form").addEventListener("submit", submitAndroidTree);
-twrpForm.addEventListener("submit", submitTwrpTree);
+document.getElementById("twrp-form").addEventListener("submit", submitTwrpTree);
+updateRepositoryRows("android-tree-rows", ".android-tree-row", "remove-android-tree");
+updateRepositoryRows("twrp-tree-rows", ".twrp-tree-row", "remove-twrp-tree");
+syncTwrpTreeBranches();
 </script>
 </body>
 </html>
